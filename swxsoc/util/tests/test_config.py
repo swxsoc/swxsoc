@@ -2,10 +2,12 @@
 Tests for the config module
 """
 
+import json
 import os
 
 import astropy.units as u
 import pytest
+import yaml
 from astropy.time import Time
 
 import swxsoc
@@ -217,14 +219,15 @@ def test_tsd_region_default():
 
 def test_load_config_bucket_fields():
     """
-    Test that load_config() derives bucket_mission_name/incoming_bucket/instr_to_bucket_name.
+    Test that load_config() derives bucket_mission_name/incoming_bucket and the instrument bucket names.
     """
     config = load_config()
     mission_config = config["mission"]
 
     assert mission_config["bucket_mission_name"] == "hermes"
     assert mission_config["incoming_bucket"] == "hermes-incoming"
-    assert mission_config["instr_to_bucket_name"]["eea"] == "hermes-eea"
+    assert mission_config["instr_to_production_bucket_name"]["eea"] == "hermes-eea"
+    assert mission_config["instr_to_dev_bucket_name"]["eea"] == "dev-hermes-eea"
 
 
 def test_load_config_incoming_bucket_override(monkeypatch):
@@ -273,6 +276,190 @@ def test_get_all_instrument_buckets_production(monkeypatch):
         bucket.startswith("hermes-") and not bucket.startswith("dev-")
         for bucket in buckets
     )
+
+
+@pytest.mark.parametrize("raw_overrides", [None, "", "{}"])
+def test_load_config_production_bucket_defaults(raw_overrides, monkeypatch):
+    """
+    Test that production bucket names default to {mission}-{instrument} without overrides.
+    """
+    if raw_overrides is None:
+        monkeypatch.delenv("SWXSOC_INSTRUMENT_BUCKETS", raising=False)
+    else:
+        monkeypatch.setenv("SWXSOC_INSTRUMENT_BUCKETS", raw_overrides)
+
+    mission_config = load_config()["mission"]
+
+    assert mission_config["instr_to_production_bucket_name"] == {
+        inst: f"hermes-{inst}" for inst in mission_config["inst_names"]
+    }
+
+
+def test_load_config_instrument_buckets_env_override(monkeypatch):
+    """
+    Test that SWXSOC_INSTRUMENT_BUCKETS overrides only the named production buckets.
+    """
+    monkeypatch.setenv("SWXSOC_INSTRUMENT_BUCKETS", json.dumps({"eea": "custom-eea"}))
+
+    mission_config = load_config()["mission"]
+
+    assert mission_config["instr_to_production_bucket_name"]["eea"] == "custom-eea"
+    assert (
+        mission_config["instr_to_production_bucket_name"]["nemisis"] == "hermes-nemisis"
+    )
+    # Development bucket names are unchanged
+    assert mission_config["instr_to_dev_bucket_name"]["eea"] == "dev-hermes-eea"
+
+
+@pytest.fixture
+def production_bucket_config(tmpdir, monkeypatch):
+    """
+    Use a config.yml that sets production_bucket_name for the HERMES eea instrument.
+    """
+    monkeypatch.setenv("SWXSOC_CONFIGDIR", str(tmpdir))
+    copy_default_config()
+
+    config_file = os.path.join(tmpdir, "config.yml")
+    with open(config_file) as f:
+        config = yaml.safe_load(f)
+    for inst in config["missions_data"]["hermes"]["instruments"]:
+        if inst["name"] == "eea":
+            inst["production_bucket_name"] = "config-eea"
+    with open(config_file, "w") as f:
+        yaml.safe_dump(config, f)
+
+    return config_file
+
+
+def test_load_config_production_bucket_from_config(production_bucket_config):
+    """
+    Test that production_bucket_name in config.yml overrides the production bucket.
+    """
+    mission_config = load_config()["mission"]
+
+    assert mission_config["instr_to_production_bucket_name"]["eea"] == "config-eea"
+    assert (
+        mission_config["instr_to_production_bucket_name"]["nemisis"] == "hermes-nemisis"
+    )
+    assert mission_config["instr_to_dev_bucket_name"]["eea"] == "dev-hermes-eea"
+
+
+def test_load_config_instrument_buckets_env_precedence(
+    production_bucket_config, monkeypatch
+):
+    """
+    Test that SWXSOC_INSTRUMENT_BUCKETS takes precedence over production_bucket_name.
+    """
+    monkeypatch.setenv("SWXSOC_INSTRUMENT_BUCKETS", json.dumps({"eea": "env-eea"}))
+
+    mission_config = load_config()["mission"]
+
+    assert mission_config["instr_to_production_bucket_name"]["eea"] == "env-eea"
+
+
+@pytest.mark.parametrize(
+    "raw_overrides, error_match",
+    [
+        ("not json", "is not valid JSON"),
+        ('["custom-eea"]', "must be a JSON object"),
+        ('{"eea": 5}', "must be a JSON object"),
+        ('{"eea": null}', "must be a JSON object"),
+        ('{"eea": ""}', "must be a JSON object"),
+        ('{"eea": " "}', "must be a JSON object"),
+    ],
+)
+def test_load_config_instrument_buckets_invalid(
+    raw_overrides, error_match, monkeypatch
+):
+    """
+    Test that an invalid SWXSOC_INSTRUMENT_BUCKETS value raises a ValueError.
+    """
+    monkeypatch.setenv("SWXSOC_INSTRUMENT_BUCKETS", raw_overrides)
+
+    with pytest.raises(ValueError, match=f"SWXSOC_INSTRUMENT_BUCKETS {error_match}"):
+        load_config()
+
+
+def test_load_config_instrument_buckets_unknown_instrument(monkeypatch):
+    """
+    Test that overrides for instruments not in the mission warn and are ignored,
+    while overrides for known instruments still apply.
+    """
+    monkeypatch.setenv(
+        "SWXSOC_INSTRUMENT_BUCKETS",
+        json.dumps({"not_an_inst": "custom-bucket", "eea": "custom-eea"}),
+    )
+
+    with pytest.warns(SWXUserWarning, match="not_an_inst"):
+        mission_config = load_config()["mission"]
+
+    assert "not_an_inst" not in mission_config["instr_to_production_bucket_name"]
+    assert (
+        "custom-bucket"
+        not in mission_config["instr_to_production_bucket_name"].values()
+    )
+    assert mission_config["instr_to_production_bucket_name"]["eea"] == "custom-eea"
+
+
+@pytest.mark.parametrize(
+    "instrument_bucket_overrides", [{"eea": "custom-eea"}], indirect=True
+)
+@pytest.mark.parametrize(
+    "lambda_environment, expected",
+    [("PRODUCTION", "custom-eea"), (None, "dev-hermes-eea")],
+)
+def test_get_instrument_bucket_override_is_production_only(
+    instrument_bucket_overrides, lambda_environment, expected, monkeypatch
+):
+    """
+    Test that overrides apply in production only; development keeps dev-{mission}-{instrument}.
+    """
+    if lambda_environment is None:
+        monkeypatch.delenv("LAMBDA_ENVIRONMENT", raising=False)
+    else:
+        monkeypatch.setenv("LAMBDA_ENVIRONMENT", lambda_environment)
+
+    assert get_instrument_bucket("eea") == expected
+
+
+@pytest.mark.parametrize(
+    "instrument_bucket_overrides", [{"eea": "custom-eea"}], indirect=True
+)
+@pytest.mark.parametrize("lambda_environment", ["PRODUCTION", None])
+def test_get_instrument_bucket_explicit_production(
+    instrument_bucket_overrides, lambda_environment, monkeypatch
+):
+    """
+    Test that an explicit production argument ignores LAMBDA_ENVIRONMENT.
+    """
+    if lambda_environment is None:
+        monkeypatch.delenv("LAMBDA_ENVIRONMENT", raising=False)
+    else:
+        monkeypatch.setenv("LAMBDA_ENVIRONMENT", lambda_environment)
+
+    assert get_instrument_bucket("eea", production=True) == "custom-eea"
+    assert get_instrument_bucket("eea", production=False) == "dev-hermes-eea"
+    assert get_instrument_bucket("nemisis", production=True) == "hermes-nemisis"
+
+
+@pytest.mark.parametrize(
+    "instrument_bucket_overrides", [{"eea": "custom-eea"}], indirect=True
+)
+def test_get_all_instrument_buckets_with_override(
+    instrument_bucket_overrides, monkeypatch
+):
+    """
+    Test that only overridden instruments change in production, and none in development.
+    """
+    inst_names = swxsoc.config["mission"]["inst_names"]
+
+    monkeypatch.setenv("LAMBDA_ENVIRONMENT", "PRODUCTION")
+    assert get_all_instrument_buckets() == [
+        "custom-eea" if inst == "eea" else f"hermes-{inst}" for inst in inst_names
+    ]
+
+    monkeypatch.delenv("LAMBDA_ENVIRONMENT")
+    assert get_all_instrument_buckets() == [f"dev-hermes-{inst}" for inst in inst_names]
 
 
 def test_get_instrument_package_hermes(use_mission):

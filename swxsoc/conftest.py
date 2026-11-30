@@ -4,6 +4,7 @@ Shared pytest fixtures for all swxsoc tests.
 These fixtures are automatically available to all test modules in the package.
 """
 
+import json
 import os
 
 import pytest
@@ -95,3 +96,44 @@ def use_mission(request, monkeypatch):
     swxsoc.reconfigure()
     if HAS_DB:
         swxsoc.db.reconfigure()
+
+
+@pytest.fixture(scope="function")
+def instrument_bucket_overrides(request, monkeypatch):
+    """
+    Fixture to set production instrument bucket overrides for a test function.
+
+    Sets the ``SWXSOC_INSTRUMENT_BUCKETS`` environment variable to the
+    JSON-encoded parameter and reloads the configuration, then restores the
+    configuration after the test completes.
+
+    Parameters
+    ----------
+    request : pytest.Request
+        The pytest request object containing the mapping of instrument names
+        to production bucket names.
+    monkeypatch : pytest.MonkeyPatch
+        The pytest monkeypatch fixture for environment modification.
+
+    Yields
+    ------
+    dict
+        The mapping of instrument names to production bucket names.
+
+    Examples
+    --------
+    ::
+
+        @pytest.mark.parametrize(
+            "instrument_bucket_overrides", [{"eea": "custom-eea"}], indirect=True
+        )
+        def test_with_override(instrument_bucket_overrides):
+            assert get_instrument_bucket("eea", production=True) == "custom-eea"
+    """
+    overrides = request.param if hasattr(request, "param") else {}
+    monkeypatch.setenv("SWXSOC_INSTRUMENT_BUCKETS", json.dumps(overrides))
+    swxsoc.reconfigure()
+    yield overrides
+    # swxsoc.config is module-level state, so reload it without the override
+    monkeypatch.delenv("SWXSOC_INSTRUMENT_BUCKETS")
+    swxsoc.reconfigure()

@@ -22,6 +22,7 @@ from sunpy.net.base_client import BaseClient, QueryResponseTable, convert_row_to
 
 import swxsoc
 from swxsoc.net.attr import DevelopmentBucket, Instrument, Level, SearchTime, walker
+from swxsoc.util.config import get_instrument_bucket
 
 __all__ = ["SWXSOCClient"]
 
@@ -277,8 +278,7 @@ class SWXSOCClient(BaseClient):
 
         instrument_buckets = {
             f"{swxsoc.config['mission']['inst_to_targetname'][inst]}": (
-                f"{'dev-' if use_development_bucket else ''}"
-                f"{swxsoc.config['mission']['mission_name']}-{inst}".replace("_", "-")
+                get_instrument_bucket(inst, production=not use_development_bucket)
             )
             for inst in swxsoc.config["mission"]["inst_names"]
         }

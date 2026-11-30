@@ -99,6 +99,10 @@ They are read when ``swxsoc`` is imported or reconfigured.
      - Directory to look in for your :file:`config.yml` file.
    * - ``SWXSOC_INCOMING_BUCKET``
      - Name of the AWS S3 bucket for incoming files, overriding the default ``<mission>-incoming``.
+   * - ``SWXSOC_INSTRUMENT_BUCKETS``
+     - JSON object mapping instrument names to production AWS S3 bucket names, for example ``{"craft": "my-existing-craft-bucket"}``.
+       Takes precedence over ``production_bucket_name`` in :file:`config.yml` and the default ``<mission>-<instrument>``.
+       Only used in production; development always uses ``dev-<mission>-<instrument>``.
    * - ``LAMBDA_ENVIRONMENT``
      - When set, ``swxsoc`` assumes it is running in AWS Lambda and uses :file:`/tmp/.config` and :file:`/tmp/.cache` as its configuration and cache directories.
    * - ``AWS_REGION``

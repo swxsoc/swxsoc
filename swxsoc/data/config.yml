@@ -81,7 +81,8 @@ missions_data:
         shortname: craft # The short name of the instrument
         fullname: Demo Spacecraft # The full name of the instrument (to be used in plots, metadata, etc)
         targetname: DEMO # The target name of the instrument (to be used in file paths, etc)
-        # Optional keys, shown here as a template (the padre mission below uses both):
+        # Optional keys, shown here as a template (the padre mission below uses extra_inst_names and file_rules):
+        # production_bucket_name: my-existing-craft-bucket # Use an existing S3 bucket in production instead of {mission}-{name}. Development always uses dev-{mission}-{name}. The SWXSOC_INSTRUMENT_BUCKETS environment variable takes precedence
         # extra_inst_names: # contains extra names that can be used to refer to this instrument (e.g. in file paths, etc)
         #   - craft_altname1
         #   - craft_altname2

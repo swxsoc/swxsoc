@@ -276,6 +276,48 @@ def test_search_development_bucket():
 
 
 @mock_aws
+@pytest.mark.parametrize(
+    "instrument_bucket_overrides", [{"eea": "custom-eea"}], indirect=True
+)
+def test_search_production_bucket_override(instrument_bucket_overrides):
+    """
+    Production searches use the overridden bucket; development searches keep
+    dev-{mission}-{instrument}.
+    """
+    conn = boto3.resource("s3", region_name="us-east-1")
+
+    for bucket in ["custom-eea", "hermes-eea", "dev-hermes-eea"]:
+        conn.create_bucket(Bucket=bucket)
+
+    s3 = boto3.client("s3")
+    s3.put_object(
+        Bucket="custom-eea",
+        Key="l0/2024/04/hermes_EEA_l0_2024094-124603_v01.bin",
+        Body=b"test data 1",
+    )
+    s3.put_object(
+        Bucket="hermes-eea",
+        Key=f"l1/2024/04/hermes_eea_l1_{time_formatted}_v1.2.3.cdf",
+        Body=b"test data 2",
+    )
+
+    fido_client = SWXSOCClient()
+
+    # Production search only looks in the overridden bucket
+    query = AttrAnd([Instrument("eea"), DevelopmentBucket(False)])
+    results = fido_client.search(query)
+
+    assert len(results) == 1
+    assert results[0]["bucket"] == "custom-eea"
+
+    # Development search ignores the override
+    query = AttrAnd([Instrument("eea"), DevelopmentBucket(True)])
+    results = fido_client.search(query)
+
+    assert len(results) == 0
+
+
+@mock_aws
 def test_fetch():
     # HERMES mission is set by default via autouse fixture in conftest.py
 

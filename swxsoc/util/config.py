@@ -5,11 +5,12 @@ This code is based on that provided by SunPy see
     licenses/SUNPY.rst
 """
 
+import json
 import os
 import shutil
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import yaml
 from astropy.time import Time
@@ -109,6 +110,12 @@ def load_config():
     environment variable. This environment variable will take precedence
     over the mission specified in the configuration file.
 
+    Production instrument bucket names can be overridden per instrument with
+    ``production_bucket_name`` in the mission configuration, or with the
+    `SWXSOC_INSTRUMENT_BUCKETS` environment variable (a JSON object mapping
+    instrument names to bucket names), which takes precedence. See
+    :func:`get_instrument_bucket`.
+
     Returns:
         dict: The loaded configuration data.
     """
@@ -154,6 +161,12 @@ def load_config():
     # Incomving Bucket Name can be overridden by the environment variable SWXSOC_INCOMING_BUCKET
     incoming_bucket_override = os.getenv("SWXSOC_INCOMING_BUCKET")
 
+    # Production instrument bucket names can be overridden by the environment
+    # variable SWXSOC_INSTRUMENT_BUCKETS (takes precedence over the config file)
+    instrument_bucket_overrides = _load_instrument_bucket_overrides(
+        [inst["name"] for inst in mission_data.get("instruments", [])]
+    )
+
     config["mission"] = {
         "file_extension": (
             f".{file_extension}"
@@ -198,9 +211,19 @@ def load_config():
             if incoming_bucket_override is not None
             else f"{bucket_mission_name}-incoming"
         ),
-        # Create a mapping of instrument names to their corresponding S3 bucket names
-        "instr_to_bucket_name": {
-            inst["name"]: f"{bucket_mission_name}-{inst['name']}"
+        # Development bucket names: always dev-{mission}-{instrument}, no overrides
+        "instr_to_dev_bucket_name": {
+            inst["name"]: f"dev-{bucket_mission_name}-{inst['name']}"
+            for inst in mission_data.get("instruments", [])
+        },
+        # Production bucket names: SWXSOC_INSTRUMENT_BUCKETS, then the
+        # instrument's production_bucket_name, then {mission}-{instrument}
+        "instr_to_production_bucket_name": {
+            inst["name"]: (
+                instrument_bucket_overrides.get(inst["name"])
+                or inst.get("production_bucket_name")
+                or f"{bucket_mission_name}-{inst['name']}"
+            )
             for inst in mission_data.get("instruments", [])
         },
     }
@@ -258,46 +281,61 @@ def get_incoming_bucket() -> str:
     return bucket if is_production_environment() else f"dev-{bucket}"
 
 
-def get_instrument_bucket(instrument: str) -> str:
+def get_instrument_bucket(instrument: str, production: Optional[bool] = None) -> str:
     """
     Get the name of the S3 bucket for the given instrument.
 
-    The bucket name is read from
-    ``swxsoc.config["mission"]["instr_to_bucket_name"]`` and prefixed with
-    ``dev-`` unless the pipeline is running in production (see
-    :func:`swxsoc.util.util.is_production_environment`).
+    The bucket name depends on the environment, and the first match wins:
+
+    * Production:
+
+      1. ``SWXSOC_INSTRUMENT_BUCKETS[instrument]``, from the JSON
+         environment variable
+      2. ``production_bucket_name`` of the instrument in the mission
+         configuration
+      3. ``{mission}-{instrument}``
+
+    * Development: always ``dev-{mission}-{instrument}``. Both overrides are
+      ignored, so development never reads or writes a production bucket.
 
     Parameters
     ----------
     instrument : str
         The instrument name (as configured in ``inst_names`` for the mission).
+    production : bool, optional
+        Whether to return the production bucket name. Defaults to
+        :func:`swxsoc.util.util.is_production_environment`.
 
     Returns
     -------
     str
-        The instrument bucket name, `dev-` prefixed in non-production environments.
+        The instrument bucket name for the selected environment.
     """
     from swxsoc.util.util import is_production_environment
 
-    bucket = swxsoc.config["mission"]["instr_to_bucket_name"][instrument]
-    return bucket if is_production_environment() else f"dev-{bucket}"
+    if production is None:
+        production = is_production_environment()
+
+    mission_config = swxsoc.config["mission"]
+    if production:
+        return mission_config["instr_to_production_bucket_name"][instrument]
+    return mission_config["instr_to_dev_bucket_name"][instrument]
 
 
 def get_all_instrument_buckets() -> list:
     """
     Get the S3 bucket names for all instruments of the currently configured mission.
 
+    See :func:`get_instrument_bucket` for how each bucket name is chosen.
+
     Returns
     -------
     list
-        The instrument bucket names, `dev-` prefixed in non-production environments.
+        The instrument bucket names for the current environment.
     """
-    from swxsoc.util.util import is_production_environment
-
-    prod = is_production_environment()
     return [
-        bucket if prod else f"dev-{bucket}"
-        for bucket in swxsoc.config["mission"]["instr_to_bucket_name"].values()
+        get_instrument_bucket(instrument)
+        for instrument in swxsoc.config["mission"]["inst_names"]
     ]
 
 
@@ -402,6 +440,54 @@ def compute_instrument_configurations() -> List[Dict[str, Any]]:
             config_id += 1
 
     return instrument_configurations
+
+
+def _load_instrument_bucket_overrides(inst_names: List[str]) -> Dict[str, str]:
+    """
+    Read production instrument bucket overrides from ``SWXSOC_INSTRUMENT_BUCKETS``.
+
+    Parameters
+    ----------
+    inst_names : list[str]
+        The instrument names of the selected mission.
+
+    Returns
+    -------
+    dict[str, str]
+        Mapping of instrument name to production bucket name. Empty if the
+        environment variable is unset or empty.
+
+    Raises
+    ------
+    ValueError
+        If the value is not a JSON object mapping instrument names to
+        non-empty bucket names.
+    """
+    raw_overrides = os.getenv("SWXSOC_INSTRUMENT_BUCKETS")
+    if not raw_overrides:
+        return {}
+
+    try:
+        overrides = json.loads(raw_overrides)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"SWXSOC_INSTRUMENT_BUCKETS is not valid JSON: {e}") from e
+
+    if not isinstance(overrides, dict) or not all(
+        isinstance(bucket, str) and bucket.strip() for bucket in overrides.values()
+    ):
+        raise ValueError(
+            "SWXSOC_INSTRUMENT_BUCKETS must be a JSON object mapping instrument "
+            f"names to non-empty bucket names, got: {raw_overrides}"
+        )
+
+    unknown_instruments = sorted(set(overrides) - set(inst_names))
+    if unknown_instruments:
+        warn_user(
+            f"SWXSOC_INSTRUMENT_BUCKETS names instruments {unknown_instruments} that "
+            f"are not defined for the selected mission {inst_names}. They are ignored."
+        )
+
+    return overrides
 
 
 def _get_user_configdir():

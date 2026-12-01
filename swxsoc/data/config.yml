@@ -306,7 +306,7 @@ missions_data:
     instruments:
       - name: cape-eea
         shortname: cape-eea
-        fullname: CAPE-EEA
+        fullname: Comprehensive Auroral Precipitation Experiment - Electron Electrostatic Analyzer 
         targetname: CAPE-EEA
         instrument_package: gdctb_cape_eea
       - name: craft
@@ -314,6 +314,26 @@ missions_data:
         fullname: GDCTB Spacecraft
         targetname: GDCTB
         instrument_package: gdctb_craft
+      - name: mosaic
+        shortname: mosaic
+        fullname: Modular Spectrometer for Atmosphere and Ionosphere Characterization
+        targetname: MOSAIC
+        instrument_package: gdctb_mosaic
+      - name: nemisis
+        shortname: nemisis
+        fullname: Noise Eliminating Magnetometer Instrument in a Small Integrated System
+        targetname: NEMISIS
+        instrument_package: gdctb_nemisis
+      - name: spp
+        shortname: spp
+        fullname: Spacecraft Potential Probe
+        targetname: SPP
+        instrument_package: gdctb_spp
+      - name: tps
+        shortname: tps
+        fullname: Thermal Plasma Sensor
+        targetname: TPS
+        instrument_package: gdctb_tps
 
 
 logger:

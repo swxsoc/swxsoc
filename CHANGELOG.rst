@@ -9,6 +9,7 @@ Latest
 * Removed the ``SWXUserWarning`` issued before the ``ValueError`` when loading a CDF file without Epoch variables; the file path is now part of the error message.
 * Demoted handled S3 fallback messages (unsigned access retries) and search progress messages in ``swxsoc.net`` from WARNING/INFO to DEBUG.
 * Added support for existing, custom-named production instrument buckets. Set ``production_bucket_name`` on an instrument in ``config.yml``, or the ``SWXSOC_INSTRUMENT_BUCKETS`` environment variable (a JSON object, which takes precedence). Development buckets are still ``dev-{mission}-{instrument}``. ``get_instrument_bucket`` accepts an optional ``production`` argument, and ``SWXSOCClient`` searches use the same bucket names. ``config["mission"]["instr_to_bucket_name"]`` is replaced by ``instr_to_production_bucket_name`` and ``instr_to_dev_bucket_name``, which hold the full bucket names for each environment.
+* Update Minimum Python Version to 3.11
 
 
 0.2.4 (2026-11-17)

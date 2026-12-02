@@ -70,7 +70,52 @@
       "ref": "main",
       "python_version": "3.12",
       "install_command": "python -m pip install -e .[test]",
-      "test_command": "pytest gdctb_cape_eea --tb=short -q"
+      "test_command": "pytest gdctb_cape_eea docs --tb=short -q"
+    },
+    {
+      "name": "gdctb_craft",
+      "enabled": true,
+      "repository": "GDC-Trailblazer/gdctb_craft",
+      "ref": "main",
+      "python_version": "3.12",
+      "install_command": "python -m pip install -e .[test]",
+      "test_command": "pytest gdctb_craft docs --tb=short -q"
+    },
+    {
+      "name": "gdctb_mosaic",
+      "enabled": true,
+      "repository": "GDC-Trailblazer/gdctb_mosaic",
+      "ref": "main",
+      "python_version": "3.12",
+      "install_command": "python -m pip install -e .[test]",
+      "test_command": "pytest gdctb_mosaic docs --tb=short -q"
+    },
+    {
+      "name": "gdctb_nemisis",
+      "enabled": true,
+      "repository": "GDC-Trailblazer/gdctb_nemisis",
+      "ref": "main",
+      "python_version": "3.12",
+      "install_command": "python -m pip install -e .[test]",
+      "test_command": "pytest gdctb_nemisis docs --tb=short -q"
+    },
+    {
+      "name": "gdctb_spp",
+      "enabled": true,
+      "repository": "GDC-Trailblazer/gdctb_spp",
+      "ref": "main",
+      "python_version": "3.12",
+      "install_command": "python -m pip install -e .[test]",
+      "test_command": "pytest gdctb_spp docs --tb=short -q"
+    },
+    {
+      "name": "gdctb_tps",
+      "enabled": true,
+      "repository": "GDC-Trailblazer/gdctb_tps",
+      "ref": "main",
+      "python_version": "3.12",
+      "install_command": "python -m pip install -e .[test]",
+      "test_command": "pytest gdctb_tps docs --tb=short -q"
     },
     {
       "name": "sdc_aws_sorting_lambda",

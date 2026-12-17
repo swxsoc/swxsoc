@@ -403,7 +403,8 @@ class SWXData:
         if instr_name:
             if instr_name not in swxsoc.config["mission"]["inst_names"]:
                 raise ValueError(
-                    f"Instrument, {instr_name}, is not recognized. Must be one of {swxsoc.config['mission']['inst_names']}."
+                    f"Instrument, {instr_name}, is not recognized. Must be one of {swxsoc.config['mission']['inst_names']}. "
+                    "To use a mission that is not in config.yml, call swxsoc.configure_mission(...)."
                 )
             # Set the Property
             meta["Descriptor"] = (

@@ -119,6 +119,9 @@ class MetaTracker:
         ------
         FileNotFoundError
             If the file does not exist on disk.
+        ValueError
+            If the file extension does not match a file type of the ``file_types``
+            catalog in ``config.yml``.
         """
         if not self.is_file_real(file):
             log.debug("File does not exist")
@@ -465,7 +468,7 @@ class MetaTracker:
 
         Validates the file extension and level against the database before constructing
         the metadata dictionary. Returns an empty dictionary if the file does not exist
-        or fails validation.
+        or the file level is not valid.
 
         Parameters
         ----------
@@ -482,13 +485,22 @@ class MetaTracker:
         -------
         dict[str, Any]
             Dictionary of file metadata ready for insertion, or an empty
-            dictionary if the file is invalid.
+            dictionary if the file does not exist or its level is not valid.
+
+        Raises
+        ------
+        ValueError
+            If the file extension does not match a file type of the ``file_types``
+            catalog in ``config.yml``.
         """
         if self.is_file_real(file):
             extension = self.parse_extension(file)
-            if not self.is_valid_file_type(session=session, extension=extension):
-                log.warning(f"File type is not valid: {extension}")
-                return {}
+            valid_extensions = self.get_valid_extensions(session=session)
+            if extension not in valid_extensions:
+                raise ValueError(
+                    f"File extension, {extension}, is not recognized. "
+                    f"Must be one of {valid_extensions}."
+                )
 
             # Parse Metadata from Filename (calls the user-provided parser)
             science_file_data = self.parse_science_file_data(file)
@@ -655,6 +667,26 @@ class MetaTracker:
             )
 
             return file_type.short_name  # type: ignore[union-attr, return-value]
+
+    @staticmethod
+    def get_valid_extensions(session: sessionmaker[Session]) -> list[str]:
+        """Get the file extensions of all file types in the database.
+
+        Parameters
+        ----------
+        session : sessionmaker[Session]
+            SQLAlchemy session factory bound to the database engine.
+
+        Returns
+        -------
+        list[str]
+            The known file extensions (e.g., ``[".cdf", ".fits"]``).
+        """
+        FileTypeTable = file_type_table.return_class()
+
+        with session.begin() as sql_session:
+            file_types = sql_session.query(FileTypeTable).all()
+            return [file_type.extension for file_type in file_types]
 
     @staticmethod
     def is_valid_file_type(session: sessionmaker[Session], extension: str) -> bool:

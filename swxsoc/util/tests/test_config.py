@@ -21,7 +21,7 @@ from swxsoc.util.config import (
     get_instrument_package,
     load_config,
 )
-from swxsoc.util.exceptions import SWXUserWarning
+from swxsoc.util.exceptions import MissionConfigError, SWXUserWarning
 
 USER = os.path.expanduser("~")
 
@@ -128,29 +128,12 @@ def test_load_config_lambda_env(monkeypatch):
 def test_load_config_unknown_mission(monkeypatch):
     """
     Test behavior when an unknown mission is selected.
-    It should produce empty lists/dicts but not crash.
+    It must fail loudly instead of producing an empty mission.
     """
     monkeypatch.setenv("SWXSOC_MISSION", "non_existent_mission")
 
-    with pytest.warns(SWXUserWarning, match="non_existent_mission"):
-        config = load_config()
-
-    mission_config = config["mission"]
-    assert mission_config["mission_name"] == "non_existent_mission"
-
-    # Should have empty lists for instruments
-    assert mission_config["inst_names"] == []
-    assert mission_config["inst_shortnames"] == []
-    assert mission_config["inst_fullnames"] == []
-    assert mission_config["inst_targetnames"] == []
-    assert mission_config["extra_inst_names"] == []
-    # Should have empty dicts for mappings and file rules
-    assert mission_config["inst_packages"] == {}
-    assert mission_config["inst_file_rules"] == {}
-    assert mission_config["inst_to_shortname"] == {}
-    assert mission_config["inst_to_fullname"] == {}
-    assert mission_config["inst_to_targetname"] == {}
-    assert mission_config["inst_to_extra_inst_names"] == {}
+    with pytest.raises(MissionConfigError, match="non_existent_mission"):
+        load_config()
 
 
 def test_is_writable_dir(tmpdir, tmp_path):

@@ -102,6 +102,10 @@ ORM classes against it:
     >>> swxsoc.reconfigure()  # doctest: +SKIP
     >>> swxsoc.db.reconfigure()  # doctest: +SKIP
 
+`swxsoc.configure_mission` and the other mission configuration functions
+(see :ref:`customization_configure_mission`) change the mission in the same
+way, so call `swxsoc.db.reconfigure` after them as well.
+
 This two-step pattern is what `swxsoc`'s ``default_test_mission`` and
 ``use_mission`` pytest fixtures do automatically; see :doc:`/dev-guide/tests`
 and ``swxsoc/conftest.py`` for the reference implementation.
@@ -138,6 +142,12 @@ record, and optionally records a status entry, returning the
 If the file does not exist on disk, ``track`` raises ``FileNotFoundError``. If
 the engine cannot be connected to, constructing ``MetaTracker`` raises
 ``ConnectionError``.
+
+If the file extension is not in the ``file_type`` table, ``track`` and
+``parse_file`` raise ``ValueError`` with the accepted extensions in the message.
+`~swxsoc.db.tracker.MetaTracker.get_valid_extensions` returns them from a
+session factory.
+Pipeline code that calls ``track`` should handle this error.
 
 API Reference
 ==============

@@ -2,6 +2,10 @@ This project uses `semantic versioning <https://semver.org>`_.
 
 Latest
 ======
+* Added ``swxsoc.configure_mission``, ``swxsoc.configure_mission_from_file`` and ``swxsoc.write_mission_config`` to define, load and save a mission without editing ``config.yml``. They replace the active mission of ``swxsoc.config`` for the session until ``swxsoc.reconfigure()`` is called; call ``swxsoc.db.reconfigure()`` as well when using the tracker.
+* Added ``swxsoc.util.exceptions.MissionConfigError``. All missions, whether defined in ``config.yml`` or by ``configure_mission``, are now validated by one shared ``build_mission_config`` function, and every problem found is reported in a single error. A selected mission that is missing from ``missions_data`` now raises ``MissionConfigError`` instead of issuing a warning.
+* Removed without deprecation: ``DEFAULT_FILE_TYPES``, the list-of-dicts form of a mission's ``data_levels``, and support for user ``config.yml`` files that lack the top-level ``file_types`` and ``data_levels`` catalogs. A mission now lists the short names of its data levels, and the catalogs hold their long names and descriptions. Copy the catalogs from the packaged ``config.yml`` into your own file.
+* ``MetaTracker.track`` and ``MetaTracker.parse_file`` now raise ``ValueError`` for a file extension that is not in the ``file_type`` table. Code that calls ``track`` (for example in Lambda handlers) should handle it. Added ``MetaTracker.get_valid_extensions``.
 * Add workflow to check that the CHANGELOG is updated for each pull request to main.
 * Reduced warning noise: the ERFA "dubious year" warning is now suppressed with the new ``swxsoc.util.exceptions.ignore_dubious_year`` context manager around the time metadata conversions in ``swxsoc``.
 * Fixed numpy overflow ``RuntimeWarning``\ s when computing CDF variable formats and float type ranges.

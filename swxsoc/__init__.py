@@ -8,7 +8,13 @@ except ImportError:
     __version__ = "unknown version"
     version_tuple = (0, 0, "unknown version")
 
-from swxsoc.util.config import load_config, print_config
+from swxsoc.util.config import (
+    configure_mission,
+    configure_mission_from_file,
+    load_config,
+    print_config,
+    write_mission_config,
+)
 from swxsoc.util.logger import _init_log
 
 # Load user configuration
@@ -29,6 +35,8 @@ def reconfigure():
     and updates the global `config` variable.
     This is useful for testing purposes when changes to the configuration
     file need to be applied without restarting the Python session.
+    It also restores the mission of the configuration file after
+    :func:`configure_mission` or :func:`configure_mission_from_file`.
 
     Example:
         from swxsoc import reconfigure
@@ -41,4 +49,11 @@ def reconfigure():
 
 
 # Then you can be explicit to control what ends up in the namespace,
-__all__ = ["config", "print_config", "reconfigure"]
+__all__ = [
+    "config",
+    "print_config",
+    "reconfigure",
+    "configure_mission",
+    "configure_mission_from_file",
+    "write_mission_config",
+]

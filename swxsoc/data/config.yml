@@ -46,6 +46,56 @@ file_types:
     description: JSON File
     extension: .json
 
+# Catalog of data levels recognized across missions.
+# A mission's data_levels lists the short_name of the levels it uses.
+# A short_name cannot contain an underscore (file names are split on underscores) or the text "test".
+data_levels:
+  - short_name: raw
+    full_name: RAW
+    description: RAW File
+  - short_name: l0
+    full_name: Level 0
+    description: Level 0 File
+  - short_name: l1
+    full_name: Level 1
+    description: Level 1 File
+  - short_name: l1c
+    full_name: Level 1C
+    description: Level 1C File
+  - short_name: l1g
+    full_name: Level 1G
+    description: Level 1 GeoMap File
+  - short_name: l1r
+    full_name: Level 1R
+    description: Level 1 Regions Indices File
+  - short_name: ql
+    full_name: Quick Look
+    description: Quick Look File
+  - short_name: l2
+    full_name: Level 2
+    description: Level 2 File
+  - short_name: l2a
+    full_name: Level 2A
+    description: Level 2A File
+  - short_name: l2b
+    full_name: Level 2B
+    description: Level 2B File
+  - short_name: l2g
+    full_name: Level 2G
+    description: Level 2 GeoMap File
+  - short_name: l2r
+    full_name: Level 2R
+    description: Level 2 Regions Indices File
+  - short_name: l3
+    full_name: Level 3
+    description: Level 3 File
+  - short_name: l3a
+    full_name: Level 3A
+    description: Level 3A File
+  - short_name: l3b
+    full_name: Level 3B
+    description: Level 3B File
+
 selected_mission: demo
 
 missions_data:
@@ -53,25 +103,7 @@ missions_data:
     file_extension: csv # The File Extension Used for Archive Files and Science File Formats
     min_valid_time: 2020-01-01T00:00:00 # The Minimum Valid Time for this Mission (in ISO8601 format)
     max_valid_time: now # The Maximum Valid Time for this Mission (in ISO8601 format, or "now" for the current time)
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
-      - short_name: raw
-        full_name: RAW
-        description: RAW File
-      - short_name: l0
-        full_name: Level 0
-        description: Level 0 File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: ql
-        full_name: Quick Look
-        description: Quick Look File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
+    data_levels: [raw, l0, l1, ql, l2, l3] # The data levels for this mission, by short_name from the top-level data_levels catalog
     instruments: # List of Instruments for this Mission
       # The demo mission is an example of a stock mission: a spacecraft bus
       # instrument, craft, and nothing else. A real mission also lists its
@@ -100,22 +132,7 @@ missions_data:
     file_extension: cdf
     min_valid_time: 2020-01-01T00:00:00
     max_valid_time: now
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
-      - short_name: l0
-        full_name: Level 0
-        description: Level 0 File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: ql
-        full_name: Quick Look
-        description: Quick Look File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
+    data_levels: [l0, l1, ql, l2, l3]
     instruments:
       - name: eea
         shortname: eea
@@ -138,25 +155,7 @@ missions_data:
     file_extension: fits
     min_valid_time: 2020-01-01T00:00:00
     max_valid_time: now
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
-      - short_name: raw
-        full_name: RAW
-        description: RAW File
-      - short_name: l0
-        full_name: Level 0
-        description: Level 0 File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: ql
-        full_name: Quick Look
-        description: Quick Look File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
+    data_levels: [raw, l0, l1, ql, l2, l3]
     instruments:
       - name: meddea
         shortname: meddea
@@ -195,34 +194,7 @@ missions_data:
 
   swxsoc_pipeline: # A special "mission" for SWxSOC affiliated instruments. 
     file_extension: cdf
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
-      - short_name: raw
-        full_name: RAW
-        description: RAW File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: l1c
-        full_name: Level 1C
-        description: Level 1C File
-      - short_name: l1g
-        full_name: Level 1G
-        description: Level 1 GeoMap File
-      - short_name: l1r
-        full_name: Level 1R
-        description: Level 1 Regions Indices File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l2g
-        full_name: Level 2G
-        description: Level 2 GeoMap File
-      - short_name: l2r
-        full_name: Level 2R
-        description: Level 2 Regions Indices File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
+    data_levels: [raw, l1, l1c, l1g, l1r, l2, l2g, l2r, l3]
     instruments:
       - name: reach
         shortname: reach
@@ -242,40 +214,10 @@ missions_data:
     file_extension: cdf
     min_valid_time: 2026-01-01T00:00:00
     max_valid_time: now
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
     # I-FIRE using just L0, L1, L2
     # I-AXIS using L0, L1, L2a, L2b, L3a, L3b
     # Based on Section 4 "Data Products" their data management plan.
-      - short_name: raw
-        full_name: RAW
-        description: RAW File
-      - short_name: l0
-        full_name: Level 0
-        description: Level 0 File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: ql
-        full_name: Quick Look
-        description: Quick Look File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l2a
-        full_name: Level 2A
-        description: Level 2A File
-      - short_name: l2b
-        full_name: Level 2B
-        description: Level 2B File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
-      - short_name: l3a
-        full_name: Level 3A
-        description: Level 3A File
-      - short_name: l3b
-        full_name: Level 3B
-        description: Level 3B File
+    data_levels: [raw, l0, l1, ql, l2, l2a, l2b, l3, l3a, l3b]
     instruments:
       - name: iaxis
         shortname: iaxis
@@ -297,25 +239,7 @@ missions_data:
     file_extension: cdf
     min_valid_time: 2026-01-01T00:00:00
     max_valid_time: now
-    data_levels: # Detailed data level definitions for this mission (short_name is also used as the valid data level)
-      - short_name: raw
-        full_name: RAW
-        description: RAW File
-      - short_name: l0
-        full_name: Level 0
-        description: Level 0 File
-      - short_name: l1
-        full_name: Level 1
-        description: Level 1 File
-      - short_name: ql
-        full_name: Quick Look
-        description: Quick Look File
-      - short_name: l2
-        full_name: Level 2
-        description: Level 2 File
-      - short_name: l3
-        full_name: Level 3
-        description: Level 3 File
+    data_levels: [raw, l0, l1, ql, l2, l3]
     instruments:
       - name: cape-eea
         shortname: cape-eea

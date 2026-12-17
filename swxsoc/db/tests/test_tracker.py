@@ -174,6 +174,34 @@ def test_tracker_parse_file(use_mission, test_science_files) -> None:
         assert found_file.s3_bucket == s3_bucket
 
 
+@pytest.mark.parametrize("use_mission", ["padre"], indirect=True)
+def test_tracker_parse_file_unrecognized_extension(
+    use_mission, test_science_files, tmp_path
+) -> None:
+    """
+    An extension that is not in the file_types catalog raises instead of recording nothing
+    """
+    engine = create_engine(TEST_DB_HOST)
+    session = create_session(engine)
+    create_tables(engine=engine)
+    test_tracker = MetaTracker(
+        engine=engine, science_file_parser=util.parse_science_filename
+    )
+
+    unknown_file = tmp_path / "padreMDA0_250403185914.bop"
+    unknown_file.write_text("Test")
+
+    valid_extensions = test_tracker.get_valid_extensions(session=session)
+    assert ".dat" in valid_extensions
+    assert ".bop" not in valid_extensions
+
+    with pytest.raises(ValueError, match=r"File extension, \.bop, is not recognized"):
+        test_tracker.parse_file(session, unknown_file, "s3_key", "padre")
+
+    with pytest.raises(ValueError, match=r"Must be one of \["):
+        test_tracker.track(file=unknown_file, s3_key="s3_key", s3_bucket="padre")
+
+
 def test_add_to_status_table() -> None:
     """
     Test add_to_status_table function

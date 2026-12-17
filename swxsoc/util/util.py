@@ -108,7 +108,8 @@ def create_science_filename(
 
     if instrument not in mission_config["inst_names"]:
         raise ValueError(
-            f"Instrument, {instrument}, is not recognized. Must be one of {mission_config['inst_names']}."
+            f"Instrument, {instrument}, is not recognized. Must be one of {mission_config['inst_names']}. "
+            "To use a mission that is not in config.yml, call swxsoc.configure_mission(...)."
         )
     if level not in mission_config["valid_data_levels"]:
         raise ValueError(

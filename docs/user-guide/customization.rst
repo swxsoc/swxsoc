@@ -64,21 +64,151 @@ In the `config.yml` file, you can specify the mission by setting the `selected_m
   missions_data:
     mission_name:
       file_extension: ".txt"
+      data_levels: [l0, l1]
       instruments:
-        - name: "Instrument1"
-          shortname: "Inst1"
+        - name: "instrument1"
+          shortname: "inst1"
           fullname: "Instrument 1"
           targetname: "Target 1"
-        - name: "Instrument2"
-          shortname: "Inst2"
+        - name: "instrument2"
+          shortname: "inst2"
           fullname: "Instrument 2"
           targetname: "Target 2"
+
+The ``data_levels`` of a mission are short names from the top-level ``data_levels`` catalog of :file:`config.yml`.
+The ``file_types`` and ``data_levels`` catalogs must be present in your :file:`config.yml`, so copy them from the packaged file if you maintain your own.
+``min_valid_time`` and ``max_valid_time`` are optional, and a missing bound means no limit.
+
+When the configuration is loaded, the selected mission is checked with the same rules as :py:func:`~swxsoc.configure_mission` (see :ref:`customization_rules`).
+A mission with any problem raises a :py:class:`~swxsoc.util.exceptions.MissionConfigError` that lists all of them.
+A selected mission that is not in ``missions_data`` raises the same error.
 
 You can override the selected mission by setting the `SWXSOC_MISSION` environment variable. This is useful for scenarios such as running in different environments (e.g., Lambda containers). For example:
 
 .. code-block:: bash
 
   export SWXSOC_MISSION=another_mission
+
+.. _customization_configure_mission:
+
+Configuring a Mission without config.yml
+========================================
+To work with a mission that is not in :file:`config.yml`, for example in a notebook, call :py:func:`~swxsoc.configure_mission`.
+The mission replaces the active mission of ``swxsoc.config`` for the rest of the Python session.
+Every argument takes exactly one type, and nothing is silently corrected.
+
+.. doctest::
+
+  >>> import os
+  >>> from astropy.time import Time
+  >>> import swxsoc
+  >>> _ = os.environ.pop("SWXSOC_MISSION", None)
+  >>> swxsoc.configure_mission(
+  ...     mission_name="cnofs",
+  ...     instruments=[
+  ...         {
+  ...             "name": "vefi",
+  ...             "shortname": "vefi",
+  ...             "fullname": "Vector Electric Field Instrument",
+  ...             "targetname": "CNOFS",
+  ...         }
+  ...     ],
+  ...     data_levels=["l1"],
+  ...     min_valid_time=Time("2008-04-16"),
+  ...     max_valid_time=Time("2015-11-28"),
+  ... )
+  >>> swxsoc.config["mission"]["mission_name"]
+  'cnofs'
+  >>> from swxsoc.util.util import create_science_filename
+  >>> create_science_filename("vefi", Time("2008-04-16"), "l1", "1.0.0")
+  'cnofs_vefi_l1_20080416T000000_v1.0.0.cdf'
+
+``file_extension`` defaults to ``"cdf"`` and may be given with or without a leading ``.``.
+``min_valid_time`` and ``max_valid_time`` accept an `astropy.time.Time`, the exact string ``"now"``, or ``None`` (no limit).
+Pass ``verbose=True`` to print a summary of the active mission.
+
+Call :py:func:`swxsoc.reconfigure` to go back to the mission of :file:`config.yml`.
+:py:func:`~swxsoc.configure_mission` does not rebuild the MetaTracker tables, so call ``swxsoc.db.reconfigure()`` afterwards if you use the tracker, see :ref:`metatracker_guide`.
+
+.. note::
+  :py:meth:`SWXData.save() <swxsoc.swxdata.SWXData.save>` always writes a CDF file, whatever ``file_extension`` says.
+  The MetaTracker raises an error if it is asked to track a file whose extension is not in the ``file_types`` catalog.
+
+Two warnings can be raised (:py:class:`~swxsoc.util.exceptions.SWXUserWarning`).
+One is raised when the mission name is already defined in :file:`config.yml`, because the mission is replaced for the session.
+The other is raised when ``SWXSOC_MISSION`` is set to a different mission, because :py:func:`swxsoc.reconfigure` would then switch back to it.
+
+.. _customization_rules:
+
+Mission rules
+-------------
+All problems found are reported together in a single :py:class:`~swxsoc.util.exceptions.MissionConfigError`.
+The same rules apply to missions in :file:`config.yml`, to :py:func:`~swxsoc.configure_mission` and to mission files.
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Setting
+     - Rule
+   * - ``mission_name``
+     - Lowercase letters, numbers and underscores, starting with a letter.
+   * - ``instruments``
+     - At least one.
+       Each has the keys ``name``, ``shortname``, ``fullname`` and ``targetname``, all non-empty strings.
+       :py:func:`~swxsoc.configure_mission` accepts no other keys; the pipeline-only keys ``instrument_package``, ``extra_inst_names``, ``file_rules`` and ``production_bucket_name`` stay in :file:`config.yml`.
+   * - instrument ``name``, ``shortname``
+     - Lowercase letters, numbers and hyphens only, so no underscores, and unique within the mission.
+   * - ``data_levels``
+     - At least one short name from the ``data_levels`` catalog, with no repeats.
+   * - ``file_extension``
+     - Not empty. It is not checked against the ``file_types`` catalog.
+   * - ``min_valid_time``, ``max_valid_time``
+     - Optional.
+       The minimum may not be after the maximum, checked after ``"now"`` is resolved.
+
+An example error:
+
+.. doctest::
+
+  >>> from swxsoc.util.exceptions import MissionConfigError
+  >>> try:
+  ...     swxsoc.configure_mission(
+  ...         mission_name="cnofs", instruments=[], data_levels=["l9"]
+  ...     )
+  ... except MissionConfigError as error:
+  ...     print(error)  # doctest: +ELLIPSIS
+  Found 2 problems in the mission configuration for 'cnofs':
+    - Mission, cnofs, must have at least one instrument.
+    - Data level, l9, is not a recognized data level. Must be one of [...].
+
+Mission files
+-------------
+:py:func:`~swxsoc.configure_mission_from_file` reads the same arguments from a YAML file.
+``mission_name``, ``instruments`` and ``data_levels`` are required, and the other keys are optional.
+Times are ISO 8601 strings (quoted or not) or ``now``.
+:py:func:`~swxsoc.write_mission_config` writes the active mission to such a file.
+Settings a mission file cannot hold, such as the pipeline-only instrument keys, are left out with a warning.
+
+.. doctest::
+
+  >>> import tempfile
+  >>> from pathlib import Path
+  >>> path = Path(tempfile.mkdtemp()) / "cnofs.yml"
+  >>> path = swxsoc.write_mission_config(path)
+  >>> print(path.read_text(), end="")
+  mission_name: cnofs
+  instruments:
+  - name: vefi
+    shortname: vefi
+    fullname: Vector Electric Field Instrument
+    targetname: CNOFS
+  data_levels:
+  - l1
+  file_extension: cdf
+  min_valid_time: '2008-04-16T00:00:00.000'
+  max_valid_time: '2015-11-28T00:00:00.000'
+  >>> swxsoc.configure_mission_from_file(path)
 
 .. _customization_env_vars:
 

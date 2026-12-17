@@ -1,0 +1,734 @@
+{
+  "demo": {
+    "bucket_mission_name": "demo",
+    "data_levels": [
+      {
+        "description": "RAW File",
+        "full_name": "RAW",
+        "short_name": "raw"
+      },
+      {
+        "description": "Level 0 File",
+        "full_name": "Level 0",
+        "short_name": "l0"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Quick Look File",
+        "full_name": "Quick Look",
+        "short_name": "ql"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      }
+    ],
+    "extra_inst_names": [],
+    "file_extension": ".csv",
+    "incoming_bucket": "demo-incoming",
+    "inst_file_rules": {
+      "craft": []
+    },
+    "inst_fullnames": [
+      "Demo Spacecraft"
+    ],
+    "inst_names": [
+      "craft"
+    ],
+    "inst_packages": {
+      "craft": "demo_craft"
+    },
+    "inst_shortnames": [
+      "craft"
+    ],
+    "inst_targetnames": [
+      "DEMO"
+    ],
+    "inst_to_extra_inst_names": {},
+    "inst_to_fullname": {
+      "craft": "Demo Spacecraft"
+    },
+    "inst_to_shortname": {
+      "craft": "craft"
+    },
+    "inst_to_targetname": {
+      "craft": "DEMO"
+    },
+    "instr_to_dev_bucket_name": {
+      "craft": "dev-demo-craft"
+    },
+    "instr_to_production_bucket_name": {
+      "craft": "demo-craft"
+    },
+    "max_valid_time": "now",
+    "min_valid_time": "2020-01-01T00:00:00.000",
+    "mission_name": "demo",
+    "valid_data_levels": [
+      "raw",
+      "l0",
+      "l1",
+      "ql",
+      "l2",
+      "l3"
+    ]
+  },
+  "gdctb": {
+    "bucket_mission_name": "gdctb",
+    "data_levels": [
+      {
+        "description": "RAW File",
+        "full_name": "RAW",
+        "short_name": "raw"
+      },
+      {
+        "description": "Level 0 File",
+        "full_name": "Level 0",
+        "short_name": "l0"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Quick Look File",
+        "full_name": "Quick Look",
+        "short_name": "ql"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      }
+    ],
+    "extra_inst_names": [],
+    "file_extension": ".cdf",
+    "incoming_bucket": "gdctb-incoming",
+    "inst_file_rules": {
+      "cape-eea": [],
+      "craft": [],
+      "mosaic": [],
+      "nemisis": [],
+      "spp": [],
+      "tps": []
+    },
+    "inst_fullnames": [
+      "Comprehensive Auroral Precipitation Experiment - Electron Electrostatic Analyzer",
+      "GDCTB Spacecraft",
+      "Modular Spectrometer for Atmosphere and Ionosphere Characterization",
+      "Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+      "Spacecraft Potential Probe",
+      "Thermal Plasma Sensor"
+    ],
+    "inst_names": [
+      "cape-eea",
+      "craft",
+      "mosaic",
+      "nemisis",
+      "spp",
+      "tps"
+    ],
+    "inst_packages": {
+      "cape-eea": "gdctb_cape_eea",
+      "craft": "gdctb_craft",
+      "mosaic": "gdctb_mosaic",
+      "nemisis": "gdctb_nemisis",
+      "spp": "gdctb_spp",
+      "tps": "gdctb_tps"
+    },
+    "inst_shortnames": [
+      "cape-eea",
+      "craft",
+      "mosaic",
+      "nemisis",
+      "spp",
+      "tps"
+    ],
+    "inst_targetnames": [
+      "CAPE-EEA",
+      "GDCTB",
+      "MOSAIC",
+      "NEMISIS",
+      "SPP",
+      "TPS"
+    ],
+    "inst_to_extra_inst_names": {},
+    "inst_to_fullname": {
+      "cape-eea": "Comprehensive Auroral Precipitation Experiment - Electron Electrostatic Analyzer",
+      "craft": "GDCTB Spacecraft",
+      "mosaic": "Modular Spectrometer for Atmosphere and Ionosphere Characterization",
+      "nemisis": "Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+      "spp": "Spacecraft Potential Probe",
+      "tps": "Thermal Plasma Sensor"
+    },
+    "inst_to_shortname": {
+      "cape-eea": "cape-eea",
+      "craft": "craft",
+      "mosaic": "mosaic",
+      "nemisis": "nemisis",
+      "spp": "spp",
+      "tps": "tps"
+    },
+    "inst_to_targetname": {
+      "cape-eea": "CAPE-EEA",
+      "craft": "GDCTB",
+      "mosaic": "MOSAIC",
+      "nemisis": "NEMISIS",
+      "spp": "SPP",
+      "tps": "TPS"
+    },
+    "instr_to_dev_bucket_name": {
+      "cape-eea": "dev-gdctb-cape-eea",
+      "craft": "dev-gdctb-craft",
+      "mosaic": "dev-gdctb-mosaic",
+      "nemisis": "dev-gdctb-nemisis",
+      "spp": "dev-gdctb-spp",
+      "tps": "dev-gdctb-tps"
+    },
+    "instr_to_production_bucket_name": {
+      "cape-eea": "gdctb-cape-eea",
+      "craft": "gdctb-craft",
+      "mosaic": "gdctb-mosaic",
+      "nemisis": "gdctb-nemisis",
+      "spp": "gdctb-spp",
+      "tps": "gdctb-tps"
+    },
+    "max_valid_time": "now",
+    "min_valid_time": "2026-01-01T00:00:00.000",
+    "mission_name": "gdctb",
+    "valid_data_levels": [
+      "raw",
+      "l0",
+      "l1",
+      "ql",
+      "l2",
+      "l3"
+    ]
+  },
+  "hermes": {
+    "bucket_mission_name": "hermes",
+    "data_levels": [
+      {
+        "description": "Level 0 File",
+        "full_name": "Level 0",
+        "short_name": "l0"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Quick Look File",
+        "full_name": "Quick Look",
+        "short_name": "ql"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      }
+    ],
+    "extra_inst_names": [],
+    "file_extension": ".cdf",
+    "incoming_bucket": "hermes-incoming",
+    "inst_file_rules": {
+      "eea": [],
+      "merit": [],
+      "nemisis": [],
+      "spani": []
+    },
+    "inst_fullnames": [
+      "Electron Electrostatic Analyzer",
+      "Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+      "Miniaturized Electron pRoton Telescope",
+      "Solar Probe Analyzer for Ions"
+    ],
+    "inst_names": [
+      "eea",
+      "nemisis",
+      "merit",
+      "spani"
+    ],
+    "inst_packages": {
+      "eea": null,
+      "merit": null,
+      "nemisis": null,
+      "spani": null
+    },
+    "inst_shortnames": [
+      "eea",
+      "nem",
+      "mrt",
+      "spn"
+    ],
+    "inst_targetnames": [
+      "EEA",
+      "NEM",
+      "MERIT",
+      "SPANI"
+    ],
+    "inst_to_extra_inst_names": {},
+    "inst_to_fullname": {
+      "eea": "Electron Electrostatic Analyzer",
+      "merit": "Miniaturized Electron pRoton Telescope",
+      "nemisis": "Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+      "spani": "Solar Probe Analyzer for Ions"
+    },
+    "inst_to_shortname": {
+      "eea": "eea",
+      "merit": "mrt",
+      "nemisis": "nem",
+      "spani": "spn"
+    },
+    "inst_to_targetname": {
+      "eea": "EEA",
+      "merit": "MERIT",
+      "nemisis": "NEM",
+      "spani": "SPANI"
+    },
+    "instr_to_dev_bucket_name": {
+      "eea": "dev-hermes-eea",
+      "merit": "dev-hermes-merit",
+      "nemisis": "dev-hermes-nemisis",
+      "spani": "dev-hermes-spani"
+    },
+    "instr_to_production_bucket_name": {
+      "eea": "hermes-eea",
+      "merit": "hermes-merit",
+      "nemisis": "hermes-nemisis",
+      "spani": "hermes-spani"
+    },
+    "max_valid_time": "now",
+    "min_valid_time": "2020-01-01T00:00:00.000",
+    "mission_name": "hermes",
+    "valid_data_levels": [
+      "l0",
+      "l1",
+      "ql",
+      "l2",
+      "l3"
+    ]
+  },
+  "impax": {
+    "bucket_mission_name": "impax",
+    "data_levels": [
+      {
+        "description": "RAW File",
+        "full_name": "RAW",
+        "short_name": "raw"
+      },
+      {
+        "description": "Level 0 File",
+        "full_name": "Level 0",
+        "short_name": "l0"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Quick Look File",
+        "full_name": "Quick Look",
+        "short_name": "ql"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 2A File",
+        "full_name": "Level 2A",
+        "short_name": "l2a"
+      },
+      {
+        "description": "Level 2B File",
+        "full_name": "Level 2B",
+        "short_name": "l2b"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      },
+      {
+        "description": "Level 3A File",
+        "full_name": "Level 3A",
+        "short_name": "l3a"
+      },
+      {
+        "description": "Level 3B File",
+        "full_name": "Level 3B",
+        "short_name": "l3b"
+      }
+    ],
+    "extra_inst_names": [],
+    "file_extension": ".cdf",
+    "incoming_bucket": "impax-incoming",
+    "inst_file_rules": {
+      "craft": [],
+      "iaxis": [],
+      "ifire": []
+    },
+    "inst_fullnames": [
+      "IAXIS",
+      "IFIRE",
+      "IMPAX Spacecraft"
+    ],
+    "inst_names": [
+      "iaxis",
+      "ifire",
+      "craft"
+    ],
+    "inst_packages": {
+      "craft": "impax_craft",
+      "iaxis": "impax_iaxis",
+      "ifire": "impax_ifire"
+    },
+    "inst_shortnames": [
+      "iaxis",
+      "ifire",
+      "craft"
+    ],
+    "inst_targetnames": [
+      "IAXIS",
+      "IFIRE",
+      "IMPAX"
+    ],
+    "inst_to_extra_inst_names": {},
+    "inst_to_fullname": {
+      "craft": "IMPAX Spacecraft",
+      "iaxis": "IAXIS",
+      "ifire": "IFIRE"
+    },
+    "inst_to_shortname": {
+      "craft": "craft",
+      "iaxis": "iaxis",
+      "ifire": "ifire"
+    },
+    "inst_to_targetname": {
+      "craft": "IMPAX",
+      "iaxis": "IAXIS",
+      "ifire": "IFIRE"
+    },
+    "instr_to_dev_bucket_name": {
+      "craft": "dev-impax-craft",
+      "iaxis": "dev-impax-iaxis",
+      "ifire": "dev-impax-ifire"
+    },
+    "instr_to_production_bucket_name": {
+      "craft": "impax-craft",
+      "iaxis": "impax-iaxis",
+      "ifire": "impax-ifire"
+    },
+    "max_valid_time": "now",
+    "min_valid_time": "2026-01-01T00:00:00.000",
+    "mission_name": "impax",
+    "valid_data_levels": [
+      "raw",
+      "l0",
+      "l1",
+      "ql",
+      "l2",
+      "l2a",
+      "l2b",
+      "l3",
+      "l3a",
+      "l3b"
+    ]
+  },
+  "padre": {
+    "bucket_mission_name": "padre",
+    "data_levels": [
+      {
+        "description": "RAW File",
+        "full_name": "RAW",
+        "short_name": "raw"
+      },
+      {
+        "description": "Level 0 File",
+        "full_name": "Level 0",
+        "short_name": "l0"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Quick Look File",
+        "full_name": "Quick Look",
+        "short_name": "ql"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      }
+    ],
+    "extra_inst_names": [
+      [
+        "mda",
+        "mdu"
+      ],
+      [
+        "sp",
+        "shp"
+      ],
+      [
+        "get"
+      ]
+    ],
+    "file_extension": ".fits",
+    "incoming_bucket": "padre-incoming",
+    "inst_file_rules": {
+      "craft": [
+        {
+          "extension": ".csv",
+          "levels": [
+            "raw"
+          ],
+          "time_format": "unix_ms"
+        }
+      ],
+      "meddea": [
+        {
+          "extension": ".dat",
+          "levels": [
+            "raw"
+          ],
+          "time_format": "%y%m%d%H%M%S"
+        },
+        {
+          "extension": ".fits",
+          "levels": [
+            "l0",
+            "l1",
+            "ql",
+            "l2",
+            "l3"
+          ],
+          "time_format": "%Y%m%dT%H%M%S"
+        }
+      ],
+      "sharp": []
+    },
+    "inst_fullnames": [
+      "MeDDEA",
+      "Solar HARd X-ray Polarimeter",
+      "PADRE Spacecraft"
+    ],
+    "inst_names": [
+      "meddea",
+      "sharp",
+      "craft"
+    ],
+    "inst_packages": {
+      "craft": null,
+      "meddea": null,
+      "sharp": null
+    },
+    "inst_shortnames": [
+      "meddea",
+      "sharp",
+      "craft"
+    ],
+    "inst_targetnames": [
+      "MEDDEA",
+      "SHARP",
+      "get"
+    ],
+    "inst_to_extra_inst_names": {
+      "craft": [
+        "get"
+      ],
+      "meddea": [
+        "mda",
+        "mdu"
+      ],
+      "sharp": [
+        "sp",
+        "shp"
+      ]
+    },
+    "inst_to_fullname": {
+      "craft": "PADRE Spacecraft",
+      "meddea": "MeDDEA",
+      "sharp": "Solar HARd X-ray Polarimeter"
+    },
+    "inst_to_shortname": {
+      "craft": "craft",
+      "meddea": "meddea",
+      "sharp": "sharp"
+    },
+    "inst_to_targetname": {
+      "craft": "get",
+      "meddea": "MEDDEA",
+      "sharp": "SHARP"
+    },
+    "instr_to_dev_bucket_name": {
+      "craft": "dev-padre-craft",
+      "meddea": "dev-padre-meddea",
+      "sharp": "dev-padre-sharp"
+    },
+    "instr_to_production_bucket_name": {
+      "craft": "padre-craft",
+      "meddea": "padre-meddea",
+      "sharp": "padre-sharp"
+    },
+    "max_valid_time": "now",
+    "min_valid_time": "2020-01-01T00:00:00.000",
+    "mission_name": "padre",
+    "valid_data_levels": [
+      "raw",
+      "l0",
+      "l1",
+      "ql",
+      "l2",
+      "l3"
+    ]
+  },
+  "swxsoc_pipeline": {
+    "bucket_mission_name": "swxsoc-pipeline",
+    "data_levels": [
+      {
+        "description": "RAW File",
+        "full_name": "RAW",
+        "short_name": "raw"
+      },
+      {
+        "description": "Level 1 File",
+        "full_name": "Level 1",
+        "short_name": "l1"
+      },
+      {
+        "description": "Level 1C File",
+        "full_name": "Level 1C",
+        "short_name": "l1c"
+      },
+      {
+        "description": "Level 1 GeoMap File",
+        "full_name": "Level 1G",
+        "short_name": "l1g"
+      },
+      {
+        "description": "Level 1 Regions Indices File",
+        "full_name": "Level 1R",
+        "short_name": "l1r"
+      },
+      {
+        "description": "Level 2 File",
+        "full_name": "Level 2",
+        "short_name": "l2"
+      },
+      {
+        "description": "Level 2 GeoMap File",
+        "full_name": "Level 2G",
+        "short_name": "l2g"
+      },
+      {
+        "description": "Level 2 Regions Indices File",
+        "full_name": "Level 2R",
+        "short_name": "l2r"
+      },
+      {
+        "description": "Level 3 File",
+        "full_name": "Level 3",
+        "short_name": "l3"
+      }
+    ],
+    "extra_inst_names": [],
+    "file_extension": ".cdf",
+    "incoming_bucket": "swxsoc-pipeline-incoming",
+    "inst_file_rules": {
+      "reach": [
+        {
+          "extension": ".csv",
+          "levels": [
+            "raw"
+          ],
+          "time_format": "%Y%m%dT%H%M%S"
+        },
+        {
+          "extension": ".json",
+          "levels": [
+            "raw"
+          ],
+          "time_format": "%Y%m%dT%H%M%S"
+        }
+      ]
+    },
+    "inst_fullnames": [
+      "REACH"
+    ],
+    "inst_names": [
+      "reach"
+    ],
+    "inst_packages": {
+      "reach": "swxsoc_reach"
+    },
+    "inst_shortnames": [
+      "reach"
+    ],
+    "inst_targetnames": [
+      "REACH"
+    ],
+    "inst_to_extra_inst_names": {},
+    "inst_to_fullname": {
+      "reach": "REACH"
+    },
+    "inst_to_shortname": {
+      "reach": "reach"
+    },
+    "inst_to_targetname": {
+      "reach": "REACH"
+    },
+    "instr_to_dev_bucket_name": {
+      "reach": "dev-swxsoc-pipeline-reach"
+    },
+    "instr_to_production_bucket_name": {
+      "reach": "swxsoc-pipeline-reach"
+    },
+    "max_valid_time": null,
+    "min_valid_time": null,
+    "mission_name": "swxsoc_pipeline",
+    "valid_data_levels": [
+      "raw",
+      "l1",
+      "l1c",
+      "l1g",
+      "l1r",
+      "l2",
+      "l2g",
+      "l2r",
+      "l3"
+    ]
+  }
+}

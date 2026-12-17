@@ -37,6 +37,34 @@ Set the ``SWXSOC_MISSION`` environment variable, then reload the configuration:
 You can also set ``selected_mission`` in your :file:`config.yml` file.
 See :ref:`customization`.
 
+How do I archive data for a mission that isn't in config.yml?
+-------------------------------------------------------------
+
+Call :py:func:`~swxsoc.configure_mission` with the mission name, instruments, and data levels.
+It replaces the active mission until you call :py:func:`swxsoc.reconfigure`:
+
+    >>> from astropy.time import Time
+    >>> swxsoc.configure_mission(
+    ...     mission_name="cnofs",
+    ...     instruments=[
+    ...         {
+    ...             "name": "vefi",
+    ...             "shortname": "vefi",
+    ...             "fullname": "Vector Electric Field Instrument",
+    ...             "targetname": "CNOFS",
+    ...         }
+    ...     ],
+    ...     data_levels=["l1"],
+    ...     min_valid_time=Time("2008-04-16"),
+    ... )
+    >>> swxsoc.config["mission"]["mission_name"]
+    'cnofs'
+    >>> swxsoc.reconfigure()
+    >>> swxsoc.config["mission"]["mission_name"]
+    'hermes'
+
+See :ref:`customization_configure_mission`.
+
 What is the smallest SWXData object I can create?
 -------------------------------------------------
 

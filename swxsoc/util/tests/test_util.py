@@ -17,17 +17,17 @@ time_unix_ms = "1712405181000"
 @pytest.mark.parametrize("instrument,mode,level,test,descriptor,time_input,version,result", [
     # Simple cases with string time
     ("eea", None, "l1", False, None, time, "1.2.3", f"hermes_eea_l1_{time_formatted}_v1.2.3.cdf"),
-    ("merit", None, "l2", False, None, time, "2.4.5", f"hermes_mrt_l2_{time_formatted}_v2.4.5.cdf"),
-    ("nemisis", None, "l2", False, None, time, "1.3.5", f"hermes_nem_l2_{time_formatted}_v1.3.5.cdf"),
-    ("spani", None, "l3", False, None, time, "2.4.5", f"hermes_spn_l3_{time_formatted}_v2.4.5.cdf"),
+    ("merit", None, "l2", False, None, time, "2.4.5", f"hermes_merit_l2_{time_formatted}_v2.4.5.cdf"),
+    ("nemisis", None, "l2", False, None, time, "1.3.5", f"hermes_nemisis_l2_{time_formatted}_v1.3.5.cdf"),
+    ("spani", None, "l3", False, None, time, "2.4.5", f"hermes_spani_l3_{time_formatted}_v2.4.5.cdf"),
     # Complex cases with optional parameters
-    ("spani", "2s", "l3", False, None, time, "2.4.5", f"hermes_spn_2s_l3_{time_formatted}_v2.4.5.cdf"),  # mode
-    ("spani", None, "l1", True, None, time, "2.4.5", f"hermes_spn_l1test_{time_formatted}_v2.4.5.cdf"),  # test
-    ("spani", "2s", "l3", True, "burst", time, "2.4.5", f"hermes_spn_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),  # all options
+    ("spani", "2s", "l3", False, None, time, "2.4.5", f"hermes_spani_2s_l3_{time_formatted}_v2.4.5.cdf"),  # mode
+    ("spani", None, "l1", True, None, time, "2.4.5", f"hermes_spani_l1test_{time_formatted}_v2.4.5.cdf"),  # test
+    ("spani", "2s", "l3", True, "burst", time, "2.4.5", f"hermes_spani_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),  # all options
     # Time object instead of str
-    ("spani", "2s", "l3", True, "burst", Time(time), "2.4.5", f"hermes_spn_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),
+    ("spani", "2s", "l3", True, "burst", Time(time), "2.4.5", f"hermes_spani_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),
     # Time object created with julian date
-    ("spani", "2s", "l3", True, "burst", Time(2460407.004409722, format="jd"), "2.4.5", f"hermes_spn_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),
+    ("spani", "2s", "l3", True, "burst", Time(2460407.004409722, format="jd"), "2.4.5", f"hermes_spani_2s_l3test_burst_{time_formatted}_v2.4.5.cdf"),
 ])
 def test_create_science_filename_hermes(instrument, mode, level, test, descriptor, time_input, version, result):
     """Test create_science_filename with various parameter combinations"""
@@ -43,7 +43,7 @@ def test_create_science_filename_hermes(instrument, mode, level, test, descripto
         kwargs["test"] = test
     
     # Test the result
-    assert util.create_science_filename(instrument, time_input, **kwargs) == result
+    assert util.create_science_filename(mission="hermes", instrument=instrument, time=time_input, **kwargs) == result
 # fmt: on
 
 
@@ -78,7 +78,7 @@ def test_parse_science_filename_hermes(instrument, mode, level, test, descriptor
     if test:
         kwargs["test"] = test
     
-    f = util.create_science_filename(instrument, time_input, **kwargs)
+    f = util.create_science_filename(mission="hermes", instrument=instrument, time=time_input, **kwargs)
     assert util.parse_science_filename(f) == expected
 # fmt: on
 
@@ -95,14 +95,6 @@ good_version = "1.3.4"
     (good_instrument, good_time, good_level, "1.5.6.7", None, None, "Version.*is not formatted correctly"),
     (good_instrument, good_time, good_level, "1..", None, None, "Version.*is not all integers"),
     (good_instrument, good_time, good_level, "a.5.6", None, None, "Version.*is not all integers"),
-    # Level validation errors
-    (good_instrument, good_time, "la", good_version, None, None, "Level.*is not recognized"),
-    (good_instrument, good_time, "squirrel", good_version, None, None, "Level.*is not recognized"),
-    (good_instrument, good_time, "0l", good_version, None, None, "Level.*is not recognized"),
-    # Instrument validation errors
-    ("potato", good_time, good_level, good_version, None, None, "Instrument.*is not recognized"),
-    ("eeb", good_time, good_level, good_version, None, None, "Instrument.*is not recognized"),
-    ("fpi", good_time, good_level, good_version, None, None, "Instrument.*is not recognized"),
     # Time validation errors
     (good_instrument, "2023-13-04T12:06:21", good_level, good_version, None, None, "Input values did not match"),
     (good_instrument, "2023/13/04 12:06:21", good_level, good_version, None, None, "Input values did not match"),
@@ -122,7 +114,7 @@ def test_create_science_filename_errors(instrument, time, level, version, mode, 
         kwargs["descriptor"] = descriptor
     
     with pytest.raises(ValueError, match=expected_error):
-        util.create_science_filename(instrument, time, **kwargs)
+        util.create_science_filename(mission="hermes", instrument=instrument, time=time, **kwargs)
 # fmt: on
 
 
@@ -279,7 +271,7 @@ gdc_time_formatted = "20260615T120621"
 ])
 def test_create_science_filename_gdc(use_mission, instrument, level, version, result):
     """Test create_science_filename for gdc mission instruments"""
-    assert util.create_science_filename(instrument, gdc_time, level=level, version=version) == result
+    assert util.create_science_filename(mission="gdc", instrument=instrument, time=gdc_time, level=level, version=version) == result
 # fmt: on
 
 
@@ -311,51 +303,61 @@ demo_time_formatted = "20260101T000000"
 ])
 def test_create_science_filename_demo(use_mission, level, version, result):
     """The demo mission names its craft files as the demo_craft package does"""
-    assert util.create_science_filename("craft", demo_time, level=level, version=version) == result
+    assert util.create_science_filename(mission="demo", instrument="craft", time=demo_time, level=level, version=version, extension=".csv") == result
 # fmt: on
 
 
-# fmt: off
 @pytest.mark.parametrize("use_mission", ["demo"], indirect=True)
-@pytest.mark.parametrize("filename,level", [
-    (f"demo_craft_raw_{demo_time_formatted}_v0.0.1.csv", "raw"),
-    (f"demo_craft_l0_{demo_time_formatted}_v0.0.1.csv", "l0"),
-    (f"demo_craft_l1_{demo_time_formatted}_v0.0.1.csv", "l1"),
-])
+@pytest.mark.parametrize(
+    "filename,level",
+    [
+        (f"demo_craft_raw_{demo_time_formatted}_v0.0.1.csv", "raw"),
+        (f"demo_craft_l0_{demo_time_formatted}_v0.0.1.csv", "l0"),
+        (f"demo_craft_l1_{demo_time_formatted}_v0.0.1.csv", "l1"),
+    ],
+)
 def test_parse_science_filename_demo(use_mission, filename, level):
     """The demo mission routes a craft CSV file to the craft instrument"""
     result = util.parse_science_filename(filename)
-    assert result['instrument'] == "craft"
-    assert result['level'] == level
-    assert result['mode'] is None
-    assert result['version'] == "0.0.1"
-    assert result['time'] == Time(demo_time)
-# fmt: on
+    assert result["instrument"] == "craft"
+    assert result["level"] == level
+    assert result["mode"] is None
+    assert result["version"] == "0.0.1"
+    assert result["time"] == Time(demo_time)
 
 
-# fmt: off
 @pytest.mark.parametrize("use_mission", ["demo"], indirect=True)
-@pytest.mark.parametrize("mode,descriptor,test", [
-    ("", "", False),
-    ("", "", True),
-    ("", "housekeeping", False),
-    ("survey", "", False),
-    ("survey", "housekeeping", True),
-])
+@pytest.mark.parametrize(
+    "mode,descriptor,test",
+    [
+        ("", "", False),
+        ("", "", True),
+        ("", "housekeeping", False),
+        ("survey", "", False),
+        ("survey", "housekeeping", True),
+    ],
+)
 def test_demo_raw_level_round_trip(use_mission, mode, descriptor, test):
     """A raw file name parses back to the raw level, not to a mode named raw"""
     filename = util.create_science_filename(
-        "craft", demo_time, level="raw", version="0.0.1", mode=mode, descriptor=descriptor, test=test
+        mission="demo",
+        instrument="craft",
+        time=demo_time,
+        level="raw",
+        version="0.0.1",
+        mode=mode,
+        descriptor=descriptor,
+        test=test,
+        extension=".csv",
     )
     result = util.parse_science_filename(filename)
-    assert result['instrument'] == "craft"
-    assert result['level'] == "raw"
-    assert result['mode'] == (mode or None)
-    assert result['descriptor'] == (descriptor or None)
-    assert result['test'] is test
-    assert result['version'] == "0.0.1"
-    assert result['time'] == Time(demo_time)
-# fmt: on
+    assert result["instrument"] == "craft"
+    assert result["level"] == "raw"
+    assert result["mode"] == (mode or None)
+    assert result["descriptor"] == (descriptor or None)
+    assert result["test"] is test
+    assert result["version"] == "0.0.1"
+    assert result["time"] == Time(demo_time)
 
 
 @pytest.mark.parametrize("use_mission", ["padre"], indirect=True)

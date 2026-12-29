@@ -88,7 +88,12 @@ class SWXData:
     ...     "data_mask": NDData(data=np.eye(100, 100, dtype=np.uint16), meta={"CATDESC": "Data Mask", "VAR_TYPE": "metadata"})
     ... }
     >>> # Create Global Metadata Attributes
-    >>> input_attrs = SWXData.global_attribute_template("eea", "l1", "1.0.0")
+    >>> input_attrs = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="EEA>Electron Electrostatic Analyzer",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
     >>> # Create SWXData Object
     >>> sw_data = SWXData(timeseries=ts, support=support_data, spectra=spectra, meta=input_attrs)
 
@@ -99,6 +104,7 @@ class SWXData:
     ValueError: If the elements of a `TimeSeries` column are multidimensional
     TypeError: If any `support` data elements are not type `astropy.nddata.NDData` or `astropy.units.Quantity`.
     TypeError: If `spectra` is not an `NDCollection` object.
+    ValueError: If any required global metadata attributes ('Source_name', 'Descriptor', 'Data_level', 'Data_version') are missing.
 
     References
     ----------
@@ -116,7 +122,7 @@ class SWXData:
             astropy.timeseries.TimeSeries, dict[str, astropy.timeseries.TimeSeries]
         ],
         support: Optional[
-            dict[Union[astropy.units.Quantity, astropy.nddata.NDData]]
+            dict[str, Union[astropy.units.Quantity, astropy.nddata.NDData]]
         ] = None,
         spectra: Optional[ndcube.NDCollection] = None,
         meta: Optional[dict] = None,
@@ -133,9 +139,9 @@ class SWXData:
         else:
             self._validate_timeseries(timeseries)
 
-        # Global Metadata Attributes are compiled from two places. You can pass in
-        # global metadata throug the `meta` parameter or through the `TimeSeries.meta`
-        # attribute.
+        # Global Metadata Attributes are compiled from two places.
+        # You can pass in global metadata through the `meta` parameter
+        # or through the `TimeSeries.meta` attribute.
         self._meta = {}
         if meta is not None and isinstance(meta, dict):
             self._meta.update(meta)
@@ -147,6 +153,8 @@ class SWXData:
             self._meta.update(timeseries.meta)
 
         # Check Global Metadata Requirements - Require Descriptor, Data_level, Data_Version
+        if "Source_name" not in self._meta or self._meta["Source_name"] is None:
+            raise ValueError("'Source_name' global meta attribute is required.")
         if "Descriptor" not in self._meta or self._meta["Descriptor"] is None:
             raise ValueError("'Descriptor' global meta attribute is required.")
         if "Data_level" not in self._meta or self._meta["Data_level"] is None:
@@ -180,7 +188,6 @@ class SWXData:
 
         # Override with Default_Timeseries_Key from file metadata if present
         # This ensures multi-timeseries CDF files load correctly
-
         if "Default_Timeseries_Key" in self._meta:  # only applicable in load() context
             key_from_file = self._meta["Default_Timeseries_Key"]
             if key_from_file and key_from_file != "":
@@ -378,49 +385,70 @@ class SWXData:
 
     @staticmethod
     def global_attribute_template(
-        instr_name: str = "", data_level: str = "", version: str = ""
+        mission_name: str = "",
+        instr_name: str = "",
+        data_level: str = "",
+        version: str = "",
+        schema: Optional[SWXSchema] = None,
     ) -> OrderedDict:
         """
         Function to generate a template of the required ISTP-compliant global attributes.
 
         Parameters
         ----------
+        mission_name : `str`
+            The mission name.
+            Both the short and long names, separated by >, are required.
+            Ex. ``PSP>Parker Solar Probe``
         instr_name : `str`
-            The instrument name. Must be "eea", "nemisis", "merit" or "spani".
+            The instrument name.
+            Both the short and long names, separated by >, are required.
+            Ex. ``ISOIS>Integrated Science Investigation of the Sun``
         data_level : `str`
-            The data level of the data. Must be "l0", "l1", "ql", "l2", "l3", "l4"
+            The data level of the data.
+            Both the short and long names, separated by >, are required.
+            Ex. ``L2>Level 2``, or ``QL>Quicklook``
         version : `str`
             Must be of the form X.Y.Z.
+        schema : `Optional[SWXSchema]`
+            An optional `~swxsoc.util.schema.SWXSchema` instance for metadata derivation.
 
         Returns
         -------
         template : `collections.OrderedDict`
             A template for required global attributes.
         """
-        meta = SWXSchema().global_attribute_template()
+        # Create a SWXSchema instance if not provided
+        _schema = schema if schema is not None else SWXSchema()
+        meta = _schema.global_attribute_template()
 
-        # Check the Optional Instrument Name
+        # Set the Optional Mission Name
+        if mission_name:
+            # Check both short and long names are provided, separated by >
+            if ">" not in mission_name:
+                raise ValueError(
+                    f"Mission name, {mission_name}, is not formatted correctly. Must be of the form SHORT>LONG."
+                )
+            meta["Source_name"] = mission_name
+
+        # Set the Optional Instrument Name
         if instr_name:
-            if instr_name not in swxsoc.config["mission"]["inst_names"]:
+            # Check both the short and long names are provided, separated by >
+            if ">" not in instr_name:
                 raise ValueError(
-                    f"Instrument, {instr_name}, is not recognized. Must be one of {swxsoc.config['mission']['inst_names']}."
+                    f"Instrument name, {instr_name}, is not formatted correctly. Must be of the form SHORT>LONG."
                 )
             # Set the Property
-            meta["Descriptor"] = (
-                f"{instr_name.upper()}>{swxsoc.config['mission']['inst_to_fullname'][instr_name]}"
-            )
+            meta["Descriptor"] = instr_name
 
-        # Check the Optional Data Level
+        # Set the Optional Data Level
         if data_level:
-            if data_level not in swxsoc.config["mission"]["valid_data_levels"]:
+            # Check both the short and long names are provided, separated by >
+            if ">" not in data_level:
                 raise ValueError(
-                    f"Level, {data_level}, is not recognized. Must be one of {swxsoc.config['mission']['valid_data_levels']}."
+                    f"Data level, {data_level}, is not formatted correctly. Must be of the form SHORT>LONG."
                 )
-            # Set the Property
-            if data_level != "ql":
-                meta["Data_level"] = f"{data_level.upper()}>Level {data_level[1]}"
-            else:
-                meta["Data_level"] = f"{data_level.upper()}>Quicklook"
+            meta["Data_level"] = data_level
 
         # Check the Optional Data Version
         if version:
@@ -430,19 +458,29 @@ class SWXData:
                     f"Version, {version}, is not formatted correctly. Should be X.Y.Z"
                 )
             meta["Data_version"] = version
+
         return meta
 
     @staticmethod
-    def measurement_attribute_template() -> OrderedDict:
+    def measurement_attribute_template(
+        schema: Optional[SWXSchema] = None,
+    ) -> OrderedDict:
         """
         Function to generate a template of the required measurement attributes.
+
+        Parameters
+        ----------
+        schema : `Optional[SWXSchema]`
+            An optional `~swxsoc.util.schema.SWXSchema` instance for metadata derivation.
+            If not provided, a default `SWXSchema` will be created.
 
         Returns
         -------
         template : `collections.OrderedDict`
             A template for required variable attributes that must be provided.
         """
-        return SWXSchema().measurement_attribute_template()
+        _schema = schema if schema is not None else SWXSchema()
+        return _schema.measurement_attribute_template()
 
     @staticmethod
     def get_timeseres_epoch_key(timeseries, var_data, var_meta: dict = None):

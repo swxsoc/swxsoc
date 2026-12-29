@@ -1,14 +1,11 @@
 """Tests for Loading and Saving data from data containers"""
 
 import tempfile
-import warnings
 from collections import OrderedDict
 from pathlib import Path
 
-import astropy.units as u
 import numpy as np
 import pytest
-from astropy.io.fits.verify import VerifyWarning
 from astropy.nddata import NDData
 from astropy.table import Table
 from astropy.time import Time
@@ -63,6 +60,7 @@ def get_test_sw_data():
     ts = TimeSeries()
     ts.meta.update(
         {
+            "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
             "Descriptor": "EEA>Electron Electrostatic Analyzer",
             "Data_level": "l1>Level 1",
             "Data_version": "v0.0.1",
@@ -352,6 +350,7 @@ def test_epoch_key_with_hyphen_rejected():
     }
 
     meta = {
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "Descriptor": "EEA>Electron Electrostatic Analyzer",
         "Data_level": "l1>Level 1",
         "Data_version": "v0.0.1",
@@ -468,6 +467,7 @@ def test_cdf_auto_prefixing_prevents_duplicates():
     }
 
     meta = {
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "Descriptor": "EEA>Electron Electrostatic Analyzer",
         "Data_level": "l1>Level 1",
         "Data_version": "v0.0.1",
@@ -657,6 +657,7 @@ def test_cdf_selective_prefixing_unique_columns():
     }
 
     meta = {
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "Descriptor": "EEA>Electron Electrostatic Analyzer",
         "Data_level": "l1>Level 1",
         "Data_version": "v0.0.1",
@@ -797,6 +798,7 @@ def test_cdf_epoch_substring_not_confused():
     }
 
     meta = {
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "Descriptor": "EEA>Electron Electrostatic Analyzer",
         "Data_level": "l1>Level 1",
         "Data_version": "v0.0.1",
@@ -873,6 +875,7 @@ def test_cdf_prefix_stripping_heuristic():
     }
 
     meta = {
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "Descriptor": "EEA>Test Instrument",
         "Data_level": "l1>Level 1",
         "Data_version": "v0.0.1",
@@ -986,55 +989,6 @@ def test_cdf_custom_filename():
         assert test_file_output_path_overwrite.name == another_custom_filename + ".cdf"
         assert test_file_output_path_overwrite.exists()
 
-        # Test 6: Create actual FITS file for comparison with CDF
-        # This demonstrates that FITS and CDF are different formats
-        fits_filename = "real_fits_format.fits"
-        fits_path = tmp_path / fits_filename
-
-        # Convert TimeSeries to Table and write as actual FITS format.
-        # The CDF global metadata attributes (Descriptor, Data_level,
-        # Data_version) are reused as FITS header keywords in this experiment.
-        # They are longer than 8 characters, so astropy creates HIERARCH cards
-        # and emits a VerifyWarning, which is expected here.
-        fits_table = Table(td.timeseries)
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", category=VerifyWarning)
-            fits_table.write(fits_path, format="fits", overwrite=True)
-
-        # Verify FITS file was created
-        assert fits_path.exists()
-
-        # Astropy can read it back as a Table
-        loaded_fits_table = Table.read(fits_path, format="fits")
-        assert len(loaded_fits_table) == len(td.timeseries)
-
-        # But SWXData.load() cannot read FITS format (only CDF)
-        with pytest.raises(Exception):
-            SWXData.load(fits_path)  # Will fail - no FITS handler exists
-
-        # Test 7: Cannot create SWXData with empty TimeSeries (even with metadata)
-        # This demonstrates SWXData validation requires actual time points, not just metadata
-
-        # Create a TimeSeries and then remove all rows to make it empty
-        ts_with_data = TimeSeries(
-            time_start="2024-01-01T00:00:00",
-            time_delta=1 * u.s,
-            n_samples=2,
-            data={"value": [1, 2] * u.dimensionless_unscaled},
-        )
-        empty_ts = ts_with_data[:0]  # Slice to get empty TimeSeries (length 0)
-
-        # Add metadata - but it won't help, still needs time points
-        empty_ts.meta = {
-            "Descriptor": "EEA>Empty Test Data",
-            "Data_level": "l0>Level 0",
-            "Data_version": "v0.0.1",
-            "Logical_file_id": "hermes_eea_l0_test_empty",
-        }
-
-        with pytest.raises(ValueError, match="timeseries cannot be empty"):
-            SWXData(timeseries=empty_ts)  # Will fail - metadata alone isn't enough
-
 
 # ======================================================================
 # NaN / mask <-> FILLVAL round-trip tests (Phase 5)
@@ -1046,6 +1000,7 @@ def _make_float_sw_data(values, dtype=np.float32, unit="m"):
     ts = TimeSeries()
     ts.meta.update(
         {
+            "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
             "Descriptor": "EEA>Electron Electrostatic Analyzer",
             "Data_level": "l1>Level 1",
             "Data_version": "v0.0.1",
@@ -1171,6 +1126,7 @@ def _make_time_masked_sw_data():
     ts = TimeSeries()
     ts.meta.update(
         {
+            "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
             "Descriptor": "EEA>Electron Electrostatic Analyzer",
             "Data_level": "l1>Level 1",
             "Data_version": "v0.0.1",
@@ -1322,6 +1278,9 @@ def test_epoch_var_stale_reference_bug():
             # Set global attributes to indicate this is multi-timeseries
             # with DEFAULT as the default timeseries
             cdf_file.attrs["Default_Timeseries_Key"] = "DEFAULT"
+            cdf_file.attrs["Source_name"] = (
+                "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite"
+            )
             cdf_file.attrs["Descriptor"] = "EEA>Electron Electrostatic Analyzer"
             cdf_file.attrs["Data_level"] = "l1"
             cdf_file.attrs["Data_version"] = "v0.0.1"

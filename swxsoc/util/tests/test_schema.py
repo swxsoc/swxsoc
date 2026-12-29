@@ -35,6 +35,7 @@ def get_test_sw_data():
                 "v1.2.0 - Added flux error.",
                 "v1.3.0 - Trajectory vector errors are now deltas.",
             ],
+            "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         }
     )
 
@@ -135,7 +136,12 @@ def test_global_attributes():
             "CATDESC": "Test Data",
         }
     )
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     # Create SWXData
     td = SWXData(timeseries=ts, meta=template)
@@ -460,7 +466,12 @@ def test_resolution():
             "CATDESC": "Test Data",
         }
     )
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     # Get Resolution
     with pytest.raises(ValueError):
@@ -532,7 +543,12 @@ def test_derive_measurement_attributes_invalid_epoch_key():
     )
 
     # Add required global metadata
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     sw_data = SWXData(timeseries=ts, meta=template)
     schema = SWXSchema()
 

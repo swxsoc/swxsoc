@@ -753,7 +753,12 @@ With selective prefixing, each satellite's data is preserved::
     ...     ts["Sensor_A"].meta = {"CATDESC": "Sensor A measurement"}
     ...     timeseries_dict[f'REACH_{sat_id}'] = ts
     >>> # Create SWXData and save
-    >>> meta = SWXData.global_attribute_template("eea", "l1", "1.0.0")
+    >>> meta = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="EEA>Electron Electrostatic Analyzer",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
     >>> swx_data = SWXData(timeseries=timeseries_dict, meta=meta)
     >>> with tempfile.TemporaryDirectory() as tmp_dir:
     ...     cdf_path = swx_data.save(output_path=tmp_dir)  # Prefixes only variables that would collide

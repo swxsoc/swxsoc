@@ -103,7 +103,12 @@ def get_test_sw_data():
     )
 
     # Global Metadata Attributes
-    input_attrs = SWXData.global_attribute_template("eea", "l1", "1.0.0")
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     # Create SWXData Object
     sw_data = SWXData(timeseries=ts, support=support, spectra=spectra, meta=input_attrs)
@@ -137,7 +142,12 @@ def test_sw_data_single_column():
     ts["time"] = time_col
 
     # Meta
-    input_attrs = SWXData.global_attribute_template("eea", "l1", "1.0.0")
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     # Create TimeSeries with only Time - no measurements
     sw_data = SWXData(timeseries=ts, meta=input_attrs)
@@ -172,9 +182,31 @@ def test_sw_data_default():
     del ts
 
 
+def test_sw_data_missing_mission_name():
+    ts = get_test_timeseries()
+    input_attrs = SWXData.global_attribute_template(
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
+
+    with pytest.raises(ValueError) as excinfo:
+        # We expect this to throw an error that 'Descriptor' is required
+        _ = SWXData(ts, meta=input_attrs)
+
+        assert str(excinfo.value) == "'Source_name' global meta attribute is required."
+
+    # Test Deleting the Writer
+    del ts
+
+
 def test_sw_data_missing_descriptor():
     ts = get_test_timeseries()
-    input_attrs = {}
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     with pytest.raises(ValueError) as excinfo:
         # We expect this to throw an error that 'Descriptor' is required
@@ -188,7 +220,11 @@ def test_sw_data_missing_descriptor():
 
 def test_sw_data_missing_data_level():
     ts = get_test_timeseries()
-    input_attrs = SWXData.global_attribute_template("eea")
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        version="1.0.0",
+    )
 
     with pytest.raises(ValueError) as excinfo:
         # We expect this to throw an error that 'Descriptor' is required
@@ -202,7 +238,11 @@ def test_sw_data_missing_data_level():
 
 def test_sw_data_missing_data_version():
     ts = get_test_timeseries()
-    input_attrs = SWXData.global_attribute_template("eea", "l1")
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+    )
 
     with pytest.raises(ValueError) as excinfo:
         # We expect this to throw an error that 'Descriptor' is required
@@ -243,13 +283,12 @@ def test_support_data():
     """
     Test asserts support / non-time-varying data is created properly
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     ts = get_test_timeseries()
 
     # Bad Support
@@ -282,12 +321,12 @@ def test_spectra_data():
     Test asserts spectra / high-dimensional data is created properly
     through ndcube.NDCollection structures.
     """
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     ts = get_test_timeseries()
 
     # Bad Spectra
@@ -322,13 +361,12 @@ def test_sw_data_valid_attrs():
     Test asserts that a minmally-defined SWXData object can be created
     and saved to a CDF file.
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -364,7 +402,14 @@ def test_global_attribute_template():
 
     # good inputs
     template = SWXData.global_attribute_template(
-        instr_name="eea", data_level="ql", version="1.3.6"
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="QL>Quicklook",
+        version="1.3.6",
+    )
+    assert (
+        template["Source_name"]
+        == "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite"
     )
     assert template["Descriptor"] == "EEA>Electron Electrostatic Analyzer"
     assert template["Data_level"] == "QL>Quicklook"
@@ -458,13 +503,12 @@ def test_sw_data_single_measurement():
     Test assers that a SWXData object with a single added measurement
     can be created and saved to a CDF file.
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -489,13 +533,12 @@ def test_sw_data_add_measurement():
     Asserts the SWXData.add_measurement() function adds data to the timeseries
     member as expected.
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -548,13 +591,12 @@ def test_heres_data_add_timeseries():
     """
     Function to Test Adding TimeSeries Data
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -584,13 +626,12 @@ def test_heres_data_add_timeseries():
 
 def test_sw_data_add_support():
     """Function to Test Adding Support/ Non-Record-Varying Data"""
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -626,13 +667,12 @@ def test_sw_data_add_support():
 
 def test_sw_data_add_spectra():
     """Function to Test Adding Spectra/ High-Dimensional Data"""
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -691,14 +731,13 @@ def test_sw_data_plot():
     import matplotlib.pyplot as plt
     from matplotlib.axes import Axes
 
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-        "Mission_group": "HERMES",
-    }
-    # fmt: on
+    # Global Metadata Attributes
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -730,13 +769,13 @@ def test_sw_data_append():
     Test asserts the SWXData.append() function adds to the TimeSeries member
     as expected.
     """
-    # fmt: off
-    input_attrs = {
-        "Descriptor": "EEA>Electron Electrostatic Analyzer",
-        "Data_level": "l1>Level 1",
-        "Data_version": "v0.0.1",
-    }
-    # fmt: on
+    # Global Metadata Attributes
+    input_attrs = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
 
     ts = get_test_timeseries()
     # Initialize a CDF File Wrapper
@@ -1214,6 +1253,7 @@ def test_bitlength_save_cdf(bitlength):
         ],
         "PI_affiliation": "SWxSOC",
         "PI_name": "SWxSOC",
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "TEXT": "Valid Test Case",
     }
     # fmt: on
@@ -1317,6 +1357,7 @@ def test_without_cdf_lib():
         ],
         "PI_affiliation": "SWxSOC",
         "PI_name": "SWxSOC",
+        "Source_name": "HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
         "TEXT": "Valid Test Case",
     }
     # fmt: on

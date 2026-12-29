@@ -55,6 +55,7 @@ def is_production_environment() -> bool:
 
 
 def create_science_filename(
+    mission: str,
     instrument: str,
     time: str,
     level: str,
@@ -62,21 +63,23 @@ def create_science_filename(
     mode: str = "",
     descriptor: str = "",
     test: bool = False,
+    extension: str = ".cdf",
 ):
-    """Return a compliant filename. The format is defined as
+    """
+    Return a compliant filename. The format is defined as
 
-    {mission}_{inst}_{mode}_{level}{test}_{descriptor}_{time}_v{version}.cdf
-
-    This format is only appropriate for data level >= 1.
+    {mission}_{inst}_{mode}_{level}{test}_{descriptor}_{time}_v{version}.{extension}
 
     Parameters
     ----------
+    mission : `str`
+        The mission name.
     instrument : `str`
-        The instrument name. Must be one of the following "eea", "nemesis", "merit", "spani"
-    time : `str` (in isot format) or ~astropy.time
+        The instrument name.
+    time : `str` (in isot format) or ~astropy.time.Time
         The time
     level : `str`
-        The data level. Must be one of the following "l0", "l1", "l2", "l3", "l4", "ql"
+        The data level short name.
     version : `str`
         The file version which must be given as X.Y.Z
     descriptor : `str`
@@ -85,40 +88,31 @@ def create_science_filename(
         An optional instrument mode.
     test : bool
         Selects whether the file is a test file.
+    extension : `str`
+        The file extension. Defaults to ".cdf".
 
     Returns
     -------
     filename : `str`
-        A CDF file name including the given parameters that matches the mission's file naming conventions
+        A file name including the given parameters that matches the file naming conventions
 
     Raises
     ------
-    ValueError: If the instrument is not recognized as one of the mission's instruments
-    ValueError: If the data level is not recognized as one of the mission's valid data levels
-    ValueError: If the data version does not match the mission's data version formatting conventions
-    ValueError: If the data product descriptor or instrument mode do not match the mission's formatting conventions
+    ValueError: If the data version does not match the version formatting conventions
+    ValueError: If the data product descriptor or instrument mode do not match the formatting conventions
     """
-    test_str = ""
-    mission_config = swxsoc.config["mission"]
-
+    # Try to parse the time if it is a string, otherwise assume it is already a Time object
     if isinstance(time, str):
         time_str = Time(time, format="isot").strftime(TIME_FORMAT)
     else:
         time_str = time.strftime(TIME_FORMAT)
 
-    if instrument not in mission_config["inst_names"]:
-        raise ValueError(
-            f"Instrument, {instrument}, is not recognized. Must be one of {mission_config['inst_names']}."
-        )
-    if level not in mission_config["valid_data_levels"]:
-        raise ValueError(
-            f"Level, {level}, is not recognized. Must be one of {mission_config['valid_data_levels']}."
-        )
     # check that version is in the right format with three parts
     if len(version.split(".")) != 3:
         raise ValueError(
             f"Version, {version}, is not formatted correctly. Should be X.Y.Z"
         )
+
     # check that version has integers in each part
     for item in version.split("."):
         try:
@@ -126,8 +120,8 @@ def create_science_filename(
         except ValueError:
             raise ValueError(f"Version, {version}, is not all integers.")
 
-    if test is True:
-        test_str = "test"
+    # Set the test string based on the test flag
+    test_str = "test" if test is True else ""
 
     # the parse_science_filename function depends on _ not being present elsewhere
     if ("_" in mode) or ("_" in descriptor):
@@ -135,17 +129,15 @@ def create_science_filename(
             "The underscore symbol _ is not allowed in mode or descriptor."
         )
 
-    # Parse Filename and Instrument Name out of the config
-    mission_name = mission_config["mission_name"]
-    instrument_shortname = mission_config["inst_to_shortname"].get(
-        instrument, instrument
-    )
+    # Check that the extension starts with a dot
+    if not extension.startswith("."):
+        extension = "." + extension
 
     # Combine Parts into Filename
-    filename = f"{mission_name}_{instrument_shortname}_{mode}_{level}{test_str}_{descriptor}_{time_str}_v{version}"
+    filename = f"{mission}_{instrument}_{mode}_{level}{test_str}_{descriptor}_{time_str}_v{version}"
     filename = filename.replace("__", "_")  # reformat if mode or descriptor not given
 
-    return filename + mission_config["file_extension"]
+    return filename + extension
 
 
 def _get_instrument_mapping(config: dict) -> dict:
@@ -195,7 +187,7 @@ def _parse_standard_format(filename: str, mission_config: dict) -> dict:
 
     result = {}
     mission_name = mission_config["mission_name"]
-    shortnames = mission_config["inst_shortnames"]
+    shortnames = mission_config["inst_shortnames"] + mission_config["inst_names"]
 
     # Split the filename into components
     filename = Path(filename).stem

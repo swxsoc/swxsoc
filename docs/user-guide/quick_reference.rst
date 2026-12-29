@@ -40,7 +40,7 @@ See :ref:`customization`.
 What is the smallest SWXData object I can create?
 -------------------------------------------------
 
-One `~astropy.timeseries.TimeSeries` with at least one measurement, plus the three required global attributes ``Descriptor``, ``Data_level``, and ``Data_version``:
+One `~astropy.timeseries.TimeSeries` with at least one measurement, plus the four required global attributes ``Source_name``, ``Descriptor``, ``Data_level``, and ``Data_version``:
 
     >>> import numpy as np
     >>> import astropy.units as u
@@ -51,7 +51,12 @@ One `~astropy.timeseries.TimeSeries` with at least one measurement, plus the thr
     ...     time_delta=3 * u.s,
     ...     data={"Bx": u.Quantity([1, 2, 3, 4], "nT", dtype=np.int16)},
     ... )
-    >>> meta = SWXData.global_attribute_template("nemisis", "l1", "1.0.0")
+    >>> meta = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="NEM>Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
     >>> sw_data = SWXData(timeseries=ts, meta=meta)
     >>> sw_data.timeseries["Bx"].meta["CATDESC"] = "X component of the magnetic field"
 
@@ -62,8 +67,13 @@ Which metadata attributes do I have to fill in?
 
 Use the template functions to get a `dict` of the attributes you need to supply:
 
-    >>> dict(SWXData.global_attribute_template("nemisis", "l1", "1.0.0"))
-    {'Data_level': 'L1>Level 1', 'Data_version': '1.0.0', 'Descriptor': 'NEMISIS>Noise Eliminating Magnetometer Instrument in a Small Integrated System', 'Discipline': None, 'Instrument_type': None, 'Mission_group': None, 'PI_affiliation': None, 'PI_name': None, 'Project': None, 'Source_name': None, 'TEXT': None}
+    >>> dict(SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="NEM>Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... ))
+    {'Data_level': 'L1>Level 1', 'Data_version': '1.0.0', 'Descriptor': 'NEM>Noise Eliminating Magnetometer Instrument in a Small Integrated System', 'Discipline': None, 'Instrument_type': None, 'Mission_group': None, 'PI_affiliation': None, 'PI_name': None, 'Project': None, 'Source_name': 'HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite', 'TEXT': None}
     >>> dict(SWXData.measurement_attribute_template())
     {'CATDESC': None}
 

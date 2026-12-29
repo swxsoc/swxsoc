@@ -2,6 +2,11 @@ This project uses `semantic versioning <https://semver.org>`_.
 
 Latest
 ======
+* Removed the dependency of ``SWXData`` global metadata templates and ``create_science_filename`` on the mission configuration in ``swxsoc.config``. ``SWXData.global_attribute_template`` now takes a ``mission_name`` argument of the form ``SHORT>LONG`` and only validates the format of its inputs. 
+* **Breaking:** positional calls such as ``global_attribute_template("eea", "l1", "1.0.0")`` now bind to ``mission_name`` and must use keyword arguments.
+* ``SWXData`` now requires the ``Source_name`` global attribute.
+* **Breaking:** ``create_science_filename`` takes ``mission`` as its first argument and a new ``extension`` argument (default ``.cdf``). Instrument and data level are no longer checked against the config.
+* ``SWXSchema`` derives the spacecraft ID from ``Source_name`` and no longer falls back to the configured mission name.
 * Add workflow to check that the CHANGELOG is updated for each pull request to main.
 * Reduced warning noise: the ERFA "dubious year" warning is now suppressed with the new ``swxsoc.util.exceptions.ignore_dubious_year`` context manager around the time metadata conversions in ``swxsoc``.
 * Fixed numpy overflow ``RuntimeWarning``\ s when computing CDF variable formats and float type ranges.

@@ -75,8 +75,9 @@ The smallest valid ``SWXData`` object needs one `~astropy.timeseries.TimeSeries`
     ...     data={"Bx": u.Quantity(value=[1, 2, 3, 4], unit="nT", dtype=np.int16)},
     ... )
     >>> meta = SWXData.global_attribute_template(
-    ...   instr_name="nemisis", 
-    ...   data_level="l1", 
+    ...   mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...   instr_name="NEM>Noise Eliminating Magnetometer Instrument in a Small Integrated System", 
+    ...   data_level="L1>Level 1", 
     ...   version="1.0.0"
     ... )
     >>> sw_data = SWXData(
@@ -421,7 +422,12 @@ Plotting requires ``matplotlib``, which is installed with the ``cdf`` extra.
     >>> by = np.concatenate([[0], np.random.choice(a=[-1, 0, 1], size=1000)]).cumsum(0)
     >>> bz = np.concatenate([[0], np.random.choice(a=[-1, 0, 1], size=1000)]).cumsum(0)
     >>> plot_ts = TimeSeries(time_start="2016-03-22T12:30:31", time_delta=3 * u.s, data={"Bx": u.Quantity(bx, "nT", dtype=np.int16)})
-    >>> plot_meta = SWXData.global_attribute_template("nemisis", "l1", "1.0.0")
+    >>> plot_meta = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="NEM>Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
     >>> plot_data = SWXData(timeseries=plot_ts, meta=plot_meta)
     >>> plot_data.add_measurement(measure_name="By", data=u.Quantity(by, "nT", dtype=np.int16))
     >>> plot_data.add_measurement(measure_name="Bz", data=u.Quantity(bz, "nT", dtype=np.int16))

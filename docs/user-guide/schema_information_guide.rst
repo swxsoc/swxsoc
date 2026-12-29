@@ -128,11 +128,11 @@ Metadata templates
     >>> dict(SWXData.global_attribute_template())
     {'Data_level': None, 'Data_version': None, 'Descriptor': None, 'Discipline': None, 'Instrument_type': None, 'Mission_group': None, 'PI_affiliation': None, 'PI_name': None, 'Project': None, 'Source_name': None, 'TEXT': None}
 
-Pass an instrument name, data level, and version to fill in the three attributes that ``SWXData`` requires.
-The instrument name and data level must be defined in the active mission configuration, see :ref:`customization`.
+Pass a mission name, instrument name, data level, and version to fill in the four attributes that ``SWXData`` requires.
+``mission_name``, ``instr_name``, and ``data_level`` must each be of the form ``SHORT>LONG``, and ``version`` must be of the form ``X.Y.Z``.
 
-    >>> dict(SWXData.global_attribute_template(instr_name="eea", data_level="l1", version="0.1.0"))
-    {'Data_level': 'L1>Level 1', 'Data_version': '0.1.0', 'Descriptor': 'EEA>Electron Electrostatic Analyzer', 'Discipline': None, 'Instrument_type': None, 'Mission_group': None, 'PI_affiliation': None, 'PI_name': None, 'Project': None, 'Source_name': None, 'TEXT': None}
+    >>> dict(SWXData.global_attribute_template(mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite", instr_name="EEA>Electron Electrostatic Analyzer", data_level="L1>Level 1", version="0.1.0"))
+    {'Data_level': 'L1>Level 1', 'Data_version': '0.1.0', 'Descriptor': 'EEA>Electron Electrostatic Analyzer', 'Discipline': None, 'Instrument_type': None, 'Mission_group': None, 'PI_affiliation': None, 'PI_name': None, 'Project': None, 'Source_name': 'HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite', 'TEXT': None}
 
 :py:func:`~swxsoc.swxdata.SWXData.measurement_attribute_template` returns a `dict` of the variable attributes you need to supply:
 

@@ -129,7 +129,13 @@ This example saves a measurement with one masked position, loads it back, and in
     >>> ts = TimeSeries(time_start="2016-03-22T12:30:31", time_delta=3 * u.s, n_samples=4)
     >>> ts["measurement"] = Masked(np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float32) * u.nT, mask=[False, True, False, False])
     >>> ts["measurement"].meta = {"CATDESC": "Measurement"}
-    >>> sw_data = SWXData(timeseries=ts, meta=SWXData.global_attribute_template("eea", "l1", "1.0.0"))
+    >>> global_meta = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="EEA>Electron Electrostatic Analyzer",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
+    >>> sw_data = SWXData(timeseries=ts, meta=global_meta)  
     >>> with tempfile.TemporaryDirectory() as tmp_dir:
     ...     cdf_path = sw_data.save(output_path=tmp_dir)
     ...     swxdata = SWXData.load(cdf_path)

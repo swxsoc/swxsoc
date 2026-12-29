@@ -283,13 +283,18 @@ meta: Global Metadata Attributes
 ================================
 
 ``meta`` is a `dict` of global attributes.
-It must include ``Descriptor``, ``Data_level``, and ``Data_version``.
-:py:func:`~swxsoc.swxdata.SWXData.global_attribute_template` fills in those three for you:
+It must include ``Source_name``, ``Descriptor``, ``Data_level``, and ``Data_version``.
+:py:func:`~swxsoc.swxdata.SWXData.global_attribute_template` fills in those four for you:
 
 .. doctest::
 
     >>> from swxsoc.swxdata import SWXData
-    >>> input_attrs = SWXData.global_attribute_template("eea", "l1", "1.0.0")
+    >>> input_attrs = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="EEA>Electron Electrostatic Analyzer",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0",
+    ... )
 
 You can then add any other global attributes:
 

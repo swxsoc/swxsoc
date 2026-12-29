@@ -1339,7 +1339,7 @@ class SWXSchema(CdfAttributeManager):
     #                             GLOBAL METADATA DERIVATIONS
     # =============================================================================================
 
-    def _get_logical_file_id(self, data):
+    def _get_logical_file_id(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the `Logical_file_id` required global attribute.
 
@@ -1350,6 +1350,7 @@ class SWXSchema(CdfAttributeManager):
         attr_name = "Logical_file_id"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):
             # Get Parts
+            spacecraft_id = self._get_spacecraft_id(data)
             instrument_id = self._get_instrument_id(data)
             start_time = self._get_start_time(data)
             data_level = self._get_data_level(data)
@@ -1358,20 +1359,20 @@ class SWXSchema(CdfAttributeManager):
 
             # Build Derivation
             science_filename = util.create_science_filename(
+                mission=spacecraft_id,
                 instrument=instrument_id,
                 time=start_time,
                 level=data_level,
                 version=version,
                 mode=mode,
             )
-            science_filename = science_filename.rstrip(
-                swxsoc.config["mission"]["file_extension"]
-            )
+            # Strip the File Extension from the Science Filename
+            science_filename = Path(science_filename).stem
         else:
             science_filename = data.meta[attr_name]
         return science_filename
 
-    def _get_logical_source(self, data):
+    def _get_logical_source(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the `Logical_source` required global attribute.
 
@@ -1392,7 +1393,7 @@ class SWXSchema(CdfAttributeManager):
             logical_source = data.meta[attr_name]
         return logical_source
 
-    def _get_logical_source_description(self, data):
+    def _get_logical_source_description(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the `Logical_source_description` required global attribute.
 
@@ -1413,7 +1414,7 @@ class SWXSchema(CdfAttributeManager):
             logical_source_description = data.meta[attr_name]
         return logical_source_description
 
-    def _get_data_type(self, data):
+    def _get_data_type(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the `Data_type` required global attribute.
 
@@ -1455,12 +1456,12 @@ class SWXSchema(CdfAttributeManager):
             data_type = data.meta[attr_name]
         return data_type
 
-    def _get_spacecraft_id(self, data):
+    def _get_spacecraft_id(self, data: "swxsoc.swxdata.SWXData"):
         """Function to get Spacecraft ID from Source_name Global Attribute"""
         attr_name = "Source_name"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):
             # Get Module Default
-            sc_id = swxsoc.config["mission"]["mission_name"]
+            sc_id = None
         else:
             sc_id = data.meta["Source_name"]
             # Formatting
@@ -1469,12 +1470,12 @@ class SWXSchema(CdfAttributeManager):
                 sc_id = short_name.lower()  # Makse sure its all lowercase
         return sc_id
 
-    def _get_spacecraft_long_name(self, data):
+    def _get_spacecraft_long_name(self, data: "swxsoc.swxdata.SWXData"):
         """Function to get Spacecraft ID from Source_name Global Attribute"""
         attr_name = "Source_name"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):
             # Get Module Default
-            sc_id = swxsoc.config["mission"]["mission_name"]
+            sc_id = None
         else:
             sc_id = data.meta["Source_name"]
             # Formatting
@@ -1483,7 +1484,7 @@ class SWXSchema(CdfAttributeManager):
                 sc_id = long_name
         return sc_id
 
-    def _get_instrument_id(self, data):
+    def _get_instrument_id(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get Instrument ID from Descriptor Global Attribute
 
@@ -1501,7 +1502,7 @@ class SWXSchema(CdfAttributeManager):
                 instr_id = short_name.lower()  # Makse sure its all lowercase
         return instr_id
 
-    def _get_instrument_long_name(self, data):
+    def _get_instrument_long_name(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get Instrument ID from Descriptor Global Attribute
 
@@ -1519,7 +1520,7 @@ class SWXSchema(CdfAttributeManager):
                 instr_id = long_name
         return instr_id
 
-    def _get_data_level(self, data):
+    def _get_data_level(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get Data Level of CDF data
 
@@ -1536,7 +1537,7 @@ class SWXSchema(CdfAttributeManager):
                 data_level = short_name.lower()  # Makse sure its all lowercase
         return data_level
 
-    def _get_data_level_long_name(self, data):
+    def _get_data_level_long_name(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get Data Level of CDF data
 
@@ -1553,7 +1554,7 @@ class SWXSchema(CdfAttributeManager):
                 data_level = long_name
         return data_level
 
-    def _get_data_product_descriptor(self, data):
+    def _get_data_product_descriptor(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the (Optional) Data Product Descriptor.
 
@@ -1569,13 +1570,13 @@ class SWXSchema(CdfAttributeManager):
             odpd = data.meta["Data_product_descriptor"]
         return odpd
 
-    def _get_generation_date(self, data):
+    def _get_generation_date(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the date that the CDF was generated.
         """
         return Time.now().strftime("%Y-%m-%d")
 
-    def _get_default_timeseries_key(self, data):
+    def _get_default_timeseries_key(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the default timeseries key for multi-timeseries CDF files.
 
@@ -1594,7 +1595,7 @@ class SWXSchema(CdfAttributeManager):
         # Return the first timeseries key (dict preserves insertion order in Python 3.7+)
         return next(iter(timeseries_dict.keys()))
 
-    def _get_start_time(self, data):
+    def _get_start_time(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the start time of the data contained in the CDF
         given in format `YYYYMMDDThhmmss`
@@ -1604,7 +1605,7 @@ class SWXSchema(CdfAttributeManager):
         # native masking from the read path.
         return str(data["time"][0].isot)
 
-    def _get_version(self, data):
+    def _get_version(self, data: "swxsoc.swxdata.SWXData"):
         """
         Function to get the 3-part version number of the data product.
         """
@@ -1619,7 +1620,7 @@ class SWXSchema(CdfAttributeManager):
                 version = version_str
         return version
 
-    def _get_instrument_mode(self, data):
+    def _get_instrument_mode(self, data: "swxsoc.swxdata.SWXData"):
         """Function to get the mode attribute (TBS)"""
         attr_name = "Instrument_mode"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):
@@ -1628,7 +1629,7 @@ class SWXSchema(CdfAttributeManager):
             instr_mode = data.meta["Instrument_mode"]
         return instr_mode.lower()  # Makse sure its all lowercase
 
-    def _get_swxsoc_version(self, data):
+    def _get_swxsoc_version(self, data: "swxsoc.swxdata.SWXData"):
         """Function to get the version of SWxSOC used to generate the data"""
         attr_name = "SWxSOC_version"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):
@@ -1637,7 +1638,7 @@ class SWXSchema(CdfAttributeManager):
             swxsoc_version = data.meta[attr_name]
         return swxsoc_version
 
-    def _get_cdf_lib_version(self, data):
+    def _get_cdf_lib_version(self, data: "swxsoc.swxdata.SWXData"):
         """Function to get the version of CDF library used to generate the data"""
         attr_name = "CDF_Lib_version"
         if (attr_name not in data.meta) or (not data.meta[attr_name]):

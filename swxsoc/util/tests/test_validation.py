@@ -64,7 +64,12 @@ def test_missing_global_attrs():
 
     # Create a Test SWXData
     ts = get_test_timeseries()
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     td = SWXData(timeseries=ts, meta=template)
 
     # Convert to a CDF File and Validate
@@ -88,7 +93,12 @@ def test_missing_var_type():
 
     # Create a Test SWXData
     ts = get_test_timeseries()
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     td = SWXData(timeseries=ts, meta=template)
 
     # Convert to a CDF File and Validate
@@ -112,7 +122,12 @@ def test_missing_variable_attrs():
 
     # Create a Test SWXData
     ts = get_test_timeseries()
-    template = SWXData.global_attribute_template("eea", "l2", "0.0.0")
+    template = SWXData.global_attribute_template(
+        mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+        instr_name="EEA>Electron Electrostatic Analyzer",
+        data_level="l1>Level 1",
+        version="1.0.0",
+    )
     td = SWXData(timeseries=ts, meta=template)
 
     # Convert to a CDF File and Validate

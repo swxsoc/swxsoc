@@ -40,7 +40,12 @@ This example creates a small file that has only the three required global attrib
     ...     data={"Bx": u.Quantity([1, 2, 3, 4], "nT", dtype=np.int16)},
     ... )
     >>> ts["Bx"].meta = {"CATDESC": "X component of the magnetic field"}
-    >>> sw_data = SWXData(timeseries=ts, meta=SWXData.global_attribute_template("nemisis", "l1", "1.0.0"))
+    >>> sw_data = SWXData(timeseries=ts, meta=SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite",
+    ...     instr_name="NEMISIS>Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+    ...     data_level="L1>Level 1",
+    ...     version="1.0.0"
+    ... ))
     >>> with tempfile.TemporaryDirectory() as tmp_dir:
     ...     cdf_file_path = sw_data.save(output_path=tmp_dir)
     ...     validation_errors = validate(cdf_file_path)

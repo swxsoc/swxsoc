@@ -66,14 +66,14 @@ For an explanation of each step, see :ref:`reading_writing_cdf`.
     >>> 
     >>> # To make the creation of global metadata easier you can use the static
     >>> # `SWXData.global_attribute_template()` function.
-    >>> global_attrs_template = SWXData.global_attribute_template()
+    >>> global_attrs_template = SWXData.global_attribute_template(
+    ...     mission_name="HERMES>Heliophysics Environmental and Radiation Measurement Experiment Suite"
+    ...     instr_name="NEMISIS>Noise Eliminating Magnetometer Instrument in a Small Integrated System",
+    ...     data_level="L1>Level 1",
+    ...     version="0.0.1"
+    ... )
     >>> 
     >>> global_attrs_template["DOI"] = "https://doi.org/<PREFIX>/<SUFFIX>"
-    >>> global_attrs_template["Data_level"] = "L1>Level 1"
-    >>> global_attrs_template["Data_version"] = "0.0.1"
-    >>> global_attrs_template[
-    ...     "Descriptor"
-    ... ] = "nemisis>Noise Eliminating Magnetometer Instrument in a Small Integrated System"
     >>> global_attrs_template["Instrument_mode"] = "default"
     >>> global_attrs_template["Instrument_type"] = "Magnetic Fields (space)"
     >>> global_attrs_template["Data_product_descriptor"] = "odpd"
